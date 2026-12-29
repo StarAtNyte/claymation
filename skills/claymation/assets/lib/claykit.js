@@ -2106,6 +2106,7 @@ export const LIGHTS = {
   overcast: [0xf2f2f0, 1.4, [-1.0, 5.0, 1.5], 0xf4f4f2, 0xc9c2b8, 1.8, 0xffffff, 0.4, 1.05],
   rainy: [0xc7d3df, 1.7, [-1.6, 5.2, 2.0], 0xa9bcca, 0x7e8a84, 1.5, 0xcfe0ee, 0.7, 0.94],
   night: [0xa8c4ff, 1.1, [3.0, 4.0, -1.5], 0x3a4a78, 0x2a2230, 0.7, 0x9fb8ff, 1.6, 1.1],
+  candle: [0xffbe84, 2.8, [-3.2, 1.4, 1.2], 0x4a4660, 0x40281c, 0.25, 0xffb070, 0.6, 1.0],
 };
 
 // Builds the backdrop and lights into scene. size is the width of the usable floor (world units).

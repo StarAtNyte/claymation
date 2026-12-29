@@ -73,17 +73,28 @@
     <p class="sr" id="say" role="status"></p>
   </section>
 
-  <a class="under" href="#made"><span>Look what people made<span class="wide"> with it, free and open source</span></span><span class="peek" aria-hidden="true"><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt=""><img src="made/media/clay-cat.jpg" alt=""></span><span aria-hidden="true">↓</span></a>
+  <a class="under" href="#made"><span>Look what people made<span class="wide"> with it, free and open source</span></span><span class="peek" aria-hidden="true"><img src="https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg" alt=""><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt=""></span><span aria-hidden="true">↓</span></a>
+
+  <!-- Each one links to where it happened. Only what a visitor can open and check goes here. -->
+  <ul class="seen" aria-label="Where claymation has been seen">
+    <li><a href="https://news.ycombinator.com/item?id=51090336"><b>Number one</b>on Hacker News, 28 December 2026</a></li>
+    <li><a href="https://x.com/threejs/status/2137535652090810645"><b>Three.js</b>shared it on X</a></li>
+    <li><a href="https://tympanus.net/codrops/discover/claymation/"><b>Codrops</b>put it on its Discover page</a></li>
+    <li><a href="https://github.com/fournarin/claymation#come-and-help"><b>21 people</b>built it together</a></li>
+  </ul>
 
   <section id="made">
     <h2>Look what people made.</h2>
-    <p class="lead">These are theirs, not ours. Open one, read its code, then <a href="https://github.com/fournarin/claymation/issues/new?template=made.yml">show us yours</a>.</p>
+    <p class="lead">These are theirs, not ours. Open one, read its code, <a href="made/">like your favourites</a>, then <a href="https://github.com/fournarin/claymation/issues/new?template=made.yml">show us yours</a>.</p>
     <ul class="films">
+      <li><a href="https://jhic.github.io/"><div class="onair" data-from="https://cdn.jsdelivr.net/gh/jhic/jhic.github.io@b85a87ccfb1632b083fe3ecde1aebe81aee51f18/" data-stage="clay/stage/stage.js" data-scene="jog.js" role="img" aria-label="A dark-haired runner in a striped navy sweater looks back as two goofy, gap-toothed zombies chase him through a sunny cemetery">Just out for a jog</div><p>Just out for a jog<small>by jhic</small></p></a></li>
+      <li><a href="https://x.com/dextune/status/2132249216969748982"><img src="https://pbs.twimg.com/amplify_video_thumb/2132033984507138048/img/07ze4ORrsMUcCVyj.jpg" alt="A clay island with palm trees, two people waving, longtail boats, a monkey, a food stall and a hot air balloon" loading="lazy"><p>A day in clay Krabi<small>by DEXTUNE, seen in a post</small></p></a></li>
       <li><a href="https://mattcruikshank.github.io/pelican-bicycle/"><img src="https://raw.githubusercontent.com/MattCruikshank/pelican-bicycle/main/pelican-bicycle-web.webp" alt="A clay pelican in a blue scarf rides a red bicycle along a seaside boardwalk, two fish in the basket" loading="lazy"><p>A pelican riding a bicycle<small>by Matt Cruikshank, from that one sentence</small></p></a></li>
-      <li><a href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer"><img src="https://raw.githubusercontent.com/cottongeeks/playground/main/claymation-programmer/out/programmer.webp" alt="A clay programmer with a beard and round glasses types at night and clicks the desk lamp on" loading="lazy"><p>A programmer, late at night<small>by Deepak Jois</small></p></a></li>
       <li><a href="https://slop-drift.vercel.app"><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt="A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof" loading="lazy"><p>Doughnut Meadows, a circuit in the racing game Slop Drift<small>by Harshit Bisht</small></p></a></li>
-      <li><a href="https://github.com/maxproske/clay-stickers"><img src="made/media/clay-cat.jpg" alt="A red clay cat with a crown on, both arms up, between four more of itself: in yellow glasses, waving, asleep and worried" loading="lazy"><p>A red cat in five moods<small>by maxproske</small></p></a></li>
-      <li><a href="made/"><span class="more">See them all</span><p>And a clay desk that lives on a home page<small>by Adam Stirtan</small></p></a></li>
+      <li><a href="https://github.com/kinchahoy/speaker-for-the-creds"><img src="made/media/castle.jpg" alt="A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors" loading="lazy"><p>A castle behind the moon<small>by Varun Rao</small></p></a></li>
+      <li><a href="https://github.com/ammelto/clayhack"><img src="https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg" alt="ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters" loading="lazy" style="object-position: 50% 0%"><p>ClayHack, all of NetHack in clay<small>by Alex Melton</small></p></a></li>
+      <li><a href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer"><img src="https://raw.githubusercontent.com/cottongeeks/playground/main/claymation-programmer/out/programmer.webp" alt="A clay programmer with a beard and round glasses types at night and clicks the desk lamp on" loading="lazy"><p>A programmer, late at night<small>by Deepak Jois</small></p></a></li>
+      <li><a href="made/"><span class="more">See them all</span><p>And 5 more<small>by Mark Pesce, DEXTUNE, and others</small></p></a></li>
     </ul>
   </section>
 
@@ -148,6 +159,7 @@
     if (!sessionStorage.getItem('again')) { sessionStorage.setItem('again', '1'); return location.reload(); }     // once by itself: most of the time that is all it takes
     document.documentElement.classList.add('broken'); const p = document.querySelector('.say .what'), b = document.createElement('button'); p.textContent = why; b.textContent = 'Reload'; b.className = 'again'; b.onclick = () => location.reload(); p.append(' ', b); }
 </script>
+<script type="module" src="made/alive.js"></script>
 <script type="module" src="draw/draw.js" onerror="noClay('Part of the page did not arrive.')"></script>
 </body>
 </html>

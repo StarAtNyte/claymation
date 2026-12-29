@@ -129,3 +129,11 @@ test('Space toggles playback and comma and period step only when no control has 
 test('a double click puts the divider back in the middle', () => {
   assert.match(read('site/playground/playground.js'), /\$\('splitter'\)\.ondblclick = \(\) => split\(50\);/);
 });
+
+test('the console has a Clear button, only while it is open', () => {
+  const html = read('site/playground/index.html'), js = read('site/playground/playground.js');
+  assert.match(html, /id="logs-toggle"[^>]*>Console<\/button><button id="logs-clear" type="button" hidden>Clear<\/button>/,
+    'Clear sits next to Console and starts hidden, since the console starts closed');
+  assert.match(js, /\$\('logs-clear'\)\.hidden = !open;/, 'opening the console shows Clear, closing it hides Clear again');
+  assert.match(js, /\$\('logs-clear'\)\.onclick = clearLogs;/, 'Clear empties the console');
+});

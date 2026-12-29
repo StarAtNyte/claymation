@@ -80,6 +80,28 @@ onBeforeUnmount(() => stage.then((s) => s.dispose()));
 
 The scene is read once, when the component mounts. To swap scenes, give the component a different `:key`.
 
+And in Svelte:
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+  import { mountStage } from 'claymation/mount';
+  import * as island from 'claymation/scenes/balloon-hill.js';
+
+  let { scene = island } = $props();
+  let canvas;
+
+  onMount(() => {
+    const stage = mountStage({ scene, canvas, clear: true });
+    return () => stage.then((s) => s.dispose());
+  });
+</script>
+
+<canvas bind:this={canvas} style="display: block; width: 100%; aspect-ratio: 16 / 9"></canvas>
+```
+
+Again, the scene is read on mount; wrap it in `{#key scene}` to swap scenes.
+
 The pieces are there on their own too, for a three.js app of your own: `piece()`, `clay()`, `claySet()` and the rest from `claymation/kit`, the lens from `claymation/post`, and `createStage()` from `claymation/stage`. Types are included (add `@types/three@0.162` for three's own).
 
 ## Drawings that come alive

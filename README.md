@@ -2,7 +2,7 @@
 
 <p align="center"><b>A clay kit for three.js and your coding agent.</b><br>Draw something and it comes alive. Describe a scene and it becomes a film.</p>
 
-<p align="center"><a href="https://news.ycombinator.com/item?id=51090336"><picture><source media="(prefers-color-scheme: dark)" srcset="gallery/number-one-dark.webp"><img src="gallery/number-one-light.webp" width="440" alt="Number one on Hacker News, 28 December 2026"></picture></a></p>
+<p align="center"><a href="https://news.ycombinator.com/item?id=51090336"><picture><source media="(prefers-color-scheme: dark)" srcset="gallery/number-one-dark.webp"><img src="gallery/number-one-light.webp" width="440" alt="Number one on Hacker News, 28 December 2026"></picture></a><br>Shared by <a href="https://x.com/threejs/status/2137535652090810645">Three.js</a>, on the <a href="https://tympanus.net/codrops/discover/claymation/">Codrops</a> Discover page, and built by <a href="#come-and-help">23 people</a>.</p>
 
 <p align="center"><a href="https://fournarin.github.io/claymation/"><img src="gallery/draw.webp" width="960" alt="A red clay cat stands on paper. A finger draws a blue circle beside it, which swells into clay and opens its eyes, then gets two legs and two arms pulled out of it. The pair turn up in a clay pond, on a floating island and beside HAPPY NEW YEAR in clay letters"></a></p>
 
@@ -12,10 +12,15 @@
 
 | | |
 | --- | --- |
-| <a href="https://mattcruikshank.github.io/pelican-bicycle/"><img src="https://raw.githubusercontent.com/MattCruikshank/pelican-bicycle/main/pelican-bicycle-web.webp" width="420" alt="A clay pelican in a blue scarf rides a red bicycle along a seaside boardwalk, two fish in the basket"></a><br><b>A pelican riding a bicycle</b> by [Matt Cruikshank](https://github.com/MattCruikshank) | <a href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer"><img src="https://raw.githubusercontent.com/cottongeeks/playground/main/claymation-programmer/out/programmer.webp" width="420" alt="A clay programmer with a beard and round glasses types at night and clicks the desk lamp on"></a><br><b>A programmer, late at night</b> by [Deepak Jois](https://github.com/deepakjois) |
-| <a href="https://slop-drift.vercel.app"><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" width="420" alt="A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof"></a><br><b>Doughnut Meadows</b> by [Harshit Bisht](https://github.com/Harshit17x), in the racing game Slop Drift | <a href="https://github.com/maxproske/clay-stickers"><img src="site/made/media/clay-cat.jpg" width="420" alt="A red clay cat with a crown on, both arms up, between four more of itself: in yellow glasses, waving, asleep and worried"></a><br><b>A red cat in five moods</b> by [maxproske](https://github.com/maxproske) |
+| <a href="https://x.com/dextune/status/2132249216969748982"><img src="https://pbs.twimg.com/amplify_video_thumb/2132033984507138048/img/07ze4ORrsMUcCVyj.jpg" width="420" alt="A clay island with palm trees, two people waving, longtail boats, a monkey, a food stall and a hot air balloon"></a><br><b>A day in clay Krabi</b> by [DEXTUNE](https://x.com/dextune) | <a href="https://mattcruikshank.github.io/pelican-bicycle/"><img src="https://raw.githubusercontent.com/MattCruikshank/pelican-bicycle/main/pelican-bicycle-web.webp" width="420" alt="A clay pelican in a blue scarf rides a red bicycle along a seaside boardwalk, two fish in the basket"></a><br><b>A pelican riding a bicycle</b> by [Matt Cruikshank](https://github.com/MattCruikshank) |
+| <a href="https://slop-drift.vercel.app"><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" width="420" alt="A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof"></a><br><b>Doughnut Meadows</b> by [Harshit Bisht](https://github.com/Harshit17x) | <a href="https://github.com/kinchahoy/speaker-for-the-creds"><img src="site/made/media/castle.jpg" width="420" alt="A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors"></a><br><b>A castle behind the moon</b> by [Varun Rao](https://github.com/kinchahoy) |
+| <a href="https://github.com/ammelto/clayhack"><img src="https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg" width="420" alt="ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters"></a><br><b>ClayHack</b> by [Alex Melton](https://github.com/ammelto) | <a href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer"><img src="https://raw.githubusercontent.com/cottongeeks/playground/main/claymation-programmer/out/programmer.webp" width="420" alt="A clay programmer with a beard and round glasses types at night and clicks the desk lamp on"></a><br><b>A programmer, late at night</b> by [Deepak Jois](https://github.com/deepakjois) |
 
-[See them all](https://fournarin.github.io/claymation/made/), or [send yours](https://github.com/fournarin/claymation/issues/new?template=made.yml).
+And two to watch: a runner, a sunny cemetery and two goofy zombies in [**Just out for a jog**](https://jhic.github.io/) by [jhic](https://github.com/jhic), and a tiny baker at work in [**A fox opens the bakery**](https://x.com/dextune/status/2131992519386808766) by [DEXTUNE](https://x.com/dextune).
+
+[See them all](https://fournarin.github.io/claymation/made/) and press **👍 Like** under your favourites. The page puts the most liked first. [Send yours](https://github.com/fournarin/claymation/issues/new?template=made.yml).
+
+Made something with claymation? We love showing it off, so it may turn up on Made by you with your name and a link back. Rather not? [Tell us](https://github.com/fournarin/claymation/issues/new) and we'll take it down.
 
 ## What it is
 
@@ -154,7 +159,7 @@ export function Clay({ scene = island }) {
 }
 ```
 
-[Using the kit in your own code](docs/library.md) covers Vue, clay letters and logos, drawings and stickers, and exporting.
+[Using the kit in your own code](docs/library.md) covers Vue and Svelte, clay letters and logos, drawings and stickers, and exporting.
 
 ## What makes it look like clay
 
@@ -199,11 +204,14 @@ Your agent makes its films without a browser or a screen, and three.js 0.162 is 
 <a href="https://github.com/sarthakshetty94" title="sarthakshetty94: A misspelt option gets the right one suggested"><img src="gallery/people/sarthakshetty94.png" width="56" alt="sarthakshetty94: A misspelt option gets the right one suggested"></a>
 <a href="https://github.com/zeyadsleem" title="zeyadsleem: Esc closes the sticker box"><img src="gallery/people/zeyadsleem.png" width="56" alt="zeyadsleem: Esc closes the sticker box"></a>
 <a href="https://github.com/CabbageCannon" title="CabbageCannon: Space plays the playground, comma and full stop step a frame"><img src="gallery/people/CabbageCannon.png" width="56" alt="CabbageCannon: Space plays the playground, comma and full stop step a frame"></a>
+<a href="https://github.com/ruchipotamsetti" title="ruchipotamsetti: A candle light, low and warm with long shadows"><img src="gallery/people/ruchipotamsetti.png" width="56" alt="ruchipotamsetti: A candle light, low and warm with long shadows"></a>
+<a href="https://github.com/arry043" title="arry043: A Clear button for the playground console"><img src="gallery/people/arry043.png" width="56" alt="arry043: A Clear button for the playground console"></a>
+<a href="https://github.com/AyushX1602" title="AyushX1602: How to put the island on a Svelte page"><img src="gallery/people/AyushX1602.png" width="56" alt="AyushX1602: How to put the island on a Svelte page"></a>
 <a href="https://github.com/imanhaikal" title="imanhaikal: Pad Hop runs with storage blocked"><img src="gallery/people/imanhaikal.png" width="56" alt="imanhaikal: Pad Hop runs with storage blocked"></a>
 <a href="https://github.com/fournarin/claymation/labels/good%20first%20issue" title="You? Pick something small"><img src="gallery/people/you.svg" width="56" alt="You? Pick something small"></a>
 </p>
 
-<p align="center"><img src="gallery/people/everyone.webp" width="830" alt="A group photo in clay: 19 creatures squeezed together on a green hill, hopping and laughing under confetti, each holding something from what they did, with a plain lump of clay among them"></p>
+<p align="center"><img src="gallery/people/everyone.webp" width="830" alt="A group photo in clay: 22 creatures squeezed together on a green hill, hopping and laughing under confetti, each holding something from what they did, with a plain lump of clay among them"></p>
 
 <details>
 <summary><b>Who is who, and what they did</b></summary>
@@ -227,6 +235,9 @@ Your agent makes its films without a browser or a screen, and three.js 0.162 is 
 <img src="gallery/people/sarthakshetty94-clay.png" width="44" align="absmiddle" alt=""> <a href="https://github.com/sarthakshetty94"><b>sarthakshetty94</b></a>: A misspelt option gets the right one suggested <a href="https://github.com/fournarin/claymation/pull/116">#116</a><br>
 <img src="gallery/people/zeyadsleem-clay.png" width="44" align="absmiddle" alt=""> <a href="https://github.com/zeyadsleem"><b>zeyadsleem</b></a>: Esc closes the sticker box <a href="https://github.com/fournarin/claymation/pull/117">#117</a><br>
 <img src="gallery/people/CabbageCannon-clay.png" width="44" align="absmiddle" alt=""> <a href="https://github.com/CabbageCannon"><b>CabbageCannon</b></a>: Space plays the playground, comma and full stop step a frame <a href="https://github.com/fournarin/claymation/pull/119">#119</a><br>
+<img src="gallery/people/ruchipotamsetti-clay.png" width="44" align="absmiddle" alt=""> <a href="https://github.com/ruchipotamsetti"><b>ruchipotamsetti</b></a>: A candle light, low and warm with long shadows <a href="https://github.com/fournarin/claymation/pull/121">#121</a><br>
+<img src="gallery/people/arry043-clay.png" width="44" align="absmiddle" alt=""> <a href="https://github.com/arry043"><b>arry043</b></a>: A Clear button for the playground console <a href="https://github.com/fournarin/claymation/pull/127">#127</a><br>
+<img src="gallery/people/AyushX1602-clay.png" width="44" align="absmiddle" alt=""> <a href="https://github.com/AyushX1602"><b>AyushX1602</b></a>: How to put the island on a Svelte page <a href="https://github.com/fournarin/claymation/pull/132">#132</a><br>
 <a href="https://github.com/imanhaikal"><b>imanhaikal</b></a>: Pad Hop runs with storage blocked <a href="https://github.com/fournarin/claymation/pull/65">#65</a>
 
 </details>

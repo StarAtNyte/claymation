@@ -6,11 +6,12 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 */6 * * *'     # keeps the star count in the menu fresh on days without a merge
+    - cron: '23 */6 * * *'     # keeps the star count and the likes fresh on days without a merge
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write     # the likes on the page of things people made (site/made/votes.mjs)
   pages: write
   id-token: write
 
@@ -41,10 +42,17 @@ jobs:
       - name: Get three.js, which the site serves itself
         if: steps.pages.outputs.on == 'true'
         run: npm install --prefix skills/claymation --omit=optional --ignore-scripts --no-audit --no-fund
+      - name: Count the likes people gave to what others made
+        if: steps.pages.outputs.on == 'true' && github.repository == 'fournarin/claymation'
+        continue-on-error: true     # without them the page goes out as it is in the repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node site/made/votes.mjs votes.json
       - name: Put the site together
         if: steps.pages.outputs.on == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          VOTES: votes.json
         run: STARS=$(gh api "repos/${{ github.repository }}" --jq .stargazers_count || true) node site/build.mjs _site
       - uses: actions/configure-pages@v5
         if: steps.pages.outputs.on == 'true'

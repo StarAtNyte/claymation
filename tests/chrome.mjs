@@ -45,7 +45,8 @@ async function openTab(port) {
   await Promise.all(['Page.enable', 'Runtime.enable', 'Log.enable', 'Network.enable'].map((m) => send(m)));
   listen('Runtime.exceptionThrown', (p) => logs.push(['exception', p.exceptionDetails.exception?.description ?? p.exceptionDetails.text]));
   listen('Runtime.consoleAPICalled', (p) => { if (['error', 'warning', 'assert'].includes(p.type)) logs.push([p.type, p.args.map((a) => a.value ?? a.description ?? '').join(' ')]); });
-  listen('Log.entryAdded', (p) => { if (p.entry.level === 'error') logs.push(['log', `${p.entry.text} ${p.entry.url ?? ''}`]); });
+  // A maker's picture comes from X, and X not answering is no fault of the page.
+  listen('Log.entryAdded', (p) => { if (p.entry.level === 'error' && !/^https:\/\/pbs\.twimg\.com\//.test(p.entry.url ?? '')) logs.push(['log', `${p.entry.text} ${p.entry.url ?? ''}`]); });
   const tab = {
     send, listen, logs, ws, target: t,
     async go(url, { init } = {}) { if (init) await send('Page.addScriptToEvaluateOnNewDocument', { source: init }); const done = new Promise((r) => listen('Page.loadEventFired', r)); await send('Page.navigate', { url }); await Promise.race([done, wait(30000)]); },

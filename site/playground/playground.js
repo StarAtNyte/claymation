@@ -160,7 +160,9 @@ $('logs-toggle').onclick = () => {
   const open = $('logs').hidden;
   $('logs').hidden = !open;
   $('logs-toggle').setAttribute('aria-expanded', String(open));
+  $('logs-clear').hidden = !open;
 };
+$('logs-clear').onclick = clearLogs;
 
 let toastTimer = 0;
 function toast(text, ms = 2600) {
@@ -433,7 +435,7 @@ addEventListener('hashchange', async () => {
 // Start.
 Promise.all(EXAMPLES.map((n) => example(n).catch(() => null))).then(async () => {
   const want = await fromHash();
-  $('light').value = ['studio', 'morning', 'golden', 'overcast', 'rainy', 'night'].includes(want.light) ? want.light : '';
+  $('light').value = ['studio', 'morning', 'golden', 'overcast', 'rainy', 'night', 'candle'].includes(want.light) ? want.light : '';
   $('orbit').checked = want.orbit;
   load(want.code);
   run();

@@ -52,7 +52,7 @@
     #status.error .dot { background: var(--err); }
     #status.busy .dot { background: #d9a441; animation: pulse 0.9s ease-in-out infinite alternate; }
     @keyframes pulse { to { opacity: .3; } }
-    #logs-toggle { border: 0; background: none; cursor: pointer; font: 700 12.5px var(--round); color: var(--soft); padding: 2px 4px; }
+    #logs-toggle, #logs-clear { flex: none; border: 0; background: none; cursor: pointer; font: 700 12.5px var(--round); color: var(--soft); padding: 2px 4px; }
     #logs { max-height: 30%; overflow: auto; border-top: 1px solid var(--line); font: 12.5px/1.5 var(--mono); padding: 6px 14px; margin: 0; background: #fdf5ea; }
     #logs:empty::before { content: "console.log() from your scene shows up here."; color: var(--soft); font-family: var(--round); }
     #logs .warn { color: #8a5a00; } #logs .error { color: var(--err); }
@@ -126,7 +126,7 @@
     <section class="pane" id="code" aria-label="Scene code">
       <div id="editor"></div>
       <pre id="logs" hidden></pre>
-      <div id="status" role="status" aria-live="polite"><span class="dot"></span><span class="msg">Loading the editor…</span><button id="logs-toggle" type="button" aria-expanded="false">Console</button></div>
+      <div id="status" role="status" aria-live="polite"><span class="dot"></span><span class="msg">Loading the editor…</span><button id="logs-toggle" type="button" aria-expanded="false">Console</button><button id="logs-clear" type="button" hidden>Clear</button></div>
     </section>
     <div id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize the editor" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" tabindex="0"></div>
     <section class="pane" id="preview" aria-label="Live preview">
@@ -145,6 +145,7 @@
           <option value="overcast">Overcast</option>
           <option value="rainy">Rainy</option>
           <option value="night">Night</option>
+          <option value="candle">Candle</option>
         </select>
         <label class="toggle" title="Drag the preview to look around the set"><input type="checkbox" id="orbit"> Orbit</label>
         <button class="btn icon" id="snap" type="button" aria-label="Save a PNG of this frame" title="Save a PNG of this frame">⤓</button>

@@ -72,12 +72,16 @@ h1 { margin: 0; font-weight: 900; font-stretch: 62.5%; font-size: min(8.3vw, 17s
 
 section { padding: clamp(56px, 8vw, 112px) var(--side) 0; max-width: 1360px; margin: 0 auto; }
 section.table { max-width: none; padding: 0; }
+.seen { list-style: none; max-width: 1360px; margin: 0 auto; padding: clamp(36px, 5vw, 64px) var(--side) 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 22px; }
+.seen a { display: block; font-weight: 600; line-height: 1.35; color: var(--soft); text-decoration: none; } .seen a:hover { text-decoration: underline; } .seen b { display: block; margin-bottom: 6px; font-stretch: 62.5%; font-weight: 900; font-size: clamp(34px, 4vw, 58px); line-height: .92; color: #d8452e; }
 h2 { font-stretch: 62.5%; font-weight: 900; font-size: clamp(42px, 6vw, 84px); line-height: .92; letter-spacing: -.01em; margin: 0 0 18px; text-wrap: balance; }
 .lead { font-size: clamp(17px, 1.5vw, 20px); max-width: 56ch; margin: 0 0 34px; color: var(--soft); }
 .films { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 34px 22px; }
-.films li { grid-column: span 4; } .films li:nth-child(-n+2) { grid-column: span 6; }
+.films li { grid-column: span 4; } .films li:nth-child(-n+5) { grid-column: span 6; } .films li:first-child { grid-column: 1 / -1; }
 .films a { display: block; text-decoration: none; } .films .more { display: flex; align-items: flex-end; aspect-ratio: 16/9; padding: 18px 20px; border-radius: 6px; background: #d8452e; color: #fff6ea; font-stretch: 62.5%; font-weight: 900; font-size: clamp(40px, 4.4vw, 62px); line-height: .9; }
 .films video, .films img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; background: var(--edge); }
+.onair { position: relative; display: flex; align-items: flex-end; overflow: hidden; aspect-ratio: 2; padding: 26px 32px; border-radius: 6px; background: #f0c453; font-stretch: 62.5%; font-weight: 900; font-size: clamp(56px, 9.5vw, 140px); line-height: .86; }
+.onair iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .6s; } .onair.alive iframe { opacity: 1; }
 .films p { margin: 12px 0 0; font-weight: 650; line-height: 1.38; } .films small { display: block; font-size: 15px; font-weight: 500; color: var(--soft); margin-top: 3px; } .films a:hover p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .start { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); padding-bottom: clamp(56px, 8vw, 104px); } .start > div { min-width: 0; }
 h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; } .start p { margin: 0 0 14px; max-width: 48ch; color: var(--soft); }
@@ -125,7 +129,7 @@ dialog { border: 0; padding: 0; background: none; color: var(--ink); width: 100%
   .say { top: 62px; right: var(--side); width: auto; } h1 { font-size: min(14.6vw, 9.4svh); max-width: 6em; text-wrap: wrap; } h1 br { display: block; } .say .what { display: none; } .broken .say .what { display: block; margin-top: 12px; }
   .bench { flex-direction: column-reverse; align-items: stretch; gap: clamp(0px, 3vw - 14px, 12px); padding-bottom: 6px; } .lumps { justify-content: space-between; gap: 0; } .lumps button { width: 12%; min-width: 0; height: clamp(54px, 10vw, 88px); }
   .acts { justify-content: space-between; gap: 4px 12px; } .acts #keep { padding: 0 16px; } .hint { bottom: calc(60px + clamp(54px, 10vw, 88px)); font-size: min(21px, 3.3svh); }
-  .films li, .films li:nth-child(-n+2) { grid-column: 1 / -1; } .start { grid-template-columns: 1fr; }
+  .films li, .films li:nth-child(-n+5) { grid-column: 1 / -1; } .films .onair { aspect-ratio: 1.28; padding: 16px 18px; } .start { grid-template-columns: 1fr; } .seen { grid-template-columns: 1fr 1fr; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
   .table { --h: max(300px, calc(100svh - 28px)); } header { padding-top: 4px; padding-bottom: 0; font-size: 15px; } .say { top: 54px; } h1 { font-size: 14.5svh; } .say .what, .acts .wide { display: none; } .acts { gap: 4px 14px; font-size: 15px; } .acts #keep { padding: 0 14px; min-height: 44px; } .bench { gap: 8px; } .hint { bottom: auto; top: 58px; left: 48%; right: 104px; font-size: 18px; } .bench { padding-bottom: 4px; } .lumps { gap: 0; } .lumps button { width: 38px; height: 44px; }

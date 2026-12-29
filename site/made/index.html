@@ -41,11 +41,18 @@ h1 { font-size: clamp(56px, 9vw, 132px); padding: 40px 0 20px; } .part { font-si
 footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge); color: var(--soft); max-width: none; }
 @media (max-width: 520px) { .bar { gap: 0 14px; font-size: 16px; } .bar .home { font-size: 23px; } .bar .wide { display: none; } }
 
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); align-items: start; columns: auto; } .grid .card { margin: 0 0 20px; }   /* row by row, so the most liked come first to the eye too */
+.pinned { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 56px; margin: 0 0 32px; padding: 6px 18px; border-radius: 6px; background: var(--ink); color: #fbf5ea; font-weight: 700; text-decoration: none; } .pinned:hover { text-decoration: underline; } .pin { display: inline-block; padding: 0 .6em; border-radius: 99px; background: #f0c453; color: #2b2422; font-size: 13px; line-height: 1.7; font-weight: 800; }
+.lead b { color: var(--ink); font-weight: 700; }
 .card h2:has(.tile) { margin: 0 0 14px; }
 .card h2 .tile, .card h2 .tile:hover { display: flex; align-items: flex-end; min-height: 250px; padding: 22px 24px; font-stretch: 62.5%; font-weight: 900; font-size: clamp(50px, 5.4vw, 76px); line-height: .88; letter-spacing: -.01em; text-wrap: balance; text-decoration: none; }
 .sea { background: #a9d3dc; } .butter { background: #f0c453; } .night { background: #2f3350; color: #ffd48a; } .lilac { background: #c9bce6; } .leaf { background: #9fc37a; } .you { background: #d8452e; color: #fff6ea; }
+.media:has(.onair) { text-decoration: none; }
+.onair { position: relative; display: flex; align-items: flex-end; overflow: hidden; aspect-ratio: 16/9; padding: 18px 20px; border-radius: inherit; background: #f0c453; color: var(--ink); font-stretch: 62.5%; font-weight: 900; font-size: clamp(40px, 4.4vw, 60px); line-height: .88; }
+.onair iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .6s; } .onair.alive iframe { opacity: 1; }
 .media { transition: transform .25s; } a.media:hover { transform: rotate(-.6deg) scale(1.01); }
 .card h2 { font-size: 22px; line-height: 1.25; } .by { margin: 2px 0 0; font-weight: 700; } .by a { text-decoration-thickness: 2px; text-decoration-color: #2b242244; } .by a:hover { text-decoration-color: currentColor; }
+.actions .give { min-height: 34px; margin: 5px 0; padding: 0 14px; border-radius: 99px; background: #fffaf0; box-shadow: inset 0 0 0 2px #2b2422; text-decoration: none; font-variant-numeric: tabular-nums; } .actions .give:hover { background: #f0c453; } .give b { margin-left: .4em; } .give b:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .media { transition: none; } a.media:hover { transform: none; } }
 </style>
 </head>
@@ -57,7 +64,35 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
     <h1>Made by you</h1>
     <p class="lead">Clay that other people made with claymation. Take an idea, read the code, then make one of your own.</p>
   </header>
+  <a class="pinned" href="https://x.com/threejs/status/2137535652090810645"><span class="pin">Pinned</span><span>Three.js shared claymation on X</span><span aria-hidden="true">→</span></a>
   <div class="grid">
+  <article class="card" id="blue">
+    <a class="media" href="https://www.linkedin.com/feed/update/urn:li:share:7543446460483428352/" tabindex="-1"><div class="onair" data-embed="https://www.linkedin.com/embed/feed/update/urn:li:share:7543446460483428352" data-wide="1000" data-crop="0,292,1000" style="aspect-ratio: 1" role="img" aria-label="A round blue clay creature with big eyes, pink cheeks and a loop on its head, swinging its arms">A blue one, arms in the air</div></a>
+    <h2><a href="https://www.linkedin.com/feed/update/urn:li:share:7543446460483428352/">A blue one, arms in the air</a></h2>
+    <p class="by">by <a href="https://www.linkedin.com/in/markpesce/">Mark Pesce</a>, who co-created VRML <span class="pin">Pinned</span></p>
+    <p class="how">Big eyes, pink cheeks and a loop on its head, waving both arms. <i>We have the post, not the code.</i></p>
+    <div class="actions">
+      <a href="https://www.linkedin.com/feed/update/urn:li:share:7543446460483428352/">Watch it on LinkedIn</a>
+    </div>
+  </article>
+  <article class="card" id="clayhack">
+    <a class="media" href="https://github.com/ammelto/clayhack" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg" alt="ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters" loading="lazy" style="object-position: 50% 0%"></a>
+    <h2><a href="https://github.com/ammelto/clayhack">ClayHack</a></h2>
+    <p class="by">by <a href="https://github.com/ammelto">Alex Melton</a></p>
+    <p class="how">The whole of NetHack, the dungeon game from 1987, with a clay model for every monster, object and trap. Stand on something and the hero looks it over. You run it on your own computer.</p>
+    <div class="actions">
+      <a href="https://github.com/ammelto/clayhack">Get the game</a><a href="https://github.com/ammelto/clayhack/tree/main/src/models">The code</a>
+    </div>
+  </article>
+  <article class="card" id="jog">
+    <a class="media" href="https://jhic.github.io/" tabindex="-1"><div class="onair" data-from="https://cdn.jsdelivr.net/gh/jhic/jhic.github.io@b85a87ccfb1632b083fe3ecde1aebe81aee51f18/" data-stage="clay/stage/stage.js" data-scene="jog.js" role="img" aria-label="A dark-haired runner in a striped navy sweater looks back as two goofy, gap-toothed zombies chase him through a sunny cemetery">Just out for a jog</div></a>
+    <h2><a href="https://jhic.github.io/">Just out for a jog</a></h2>
+    <p class="by">by <a href="https://github.com/jhic">jhic</a></p>
+    <p class="how">A runner in a striped sweater looks back at the two goofy, gap-toothed zombies behind. A little film on a home page, sculpted live.</p>
+    <div class="actions">
+      <a href="https://jhic.github.io/">Watch it</a><a href="https://github.com/jhic/jhic.github.io/blob/main/jog.js">The code</a>
+    </div>
+  </article>
   <article class="card" id="pelican">
     <a class="media" href="https://mattcruikshank.github.io/pelican-bicycle/" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://raw.githubusercontent.com/MattCruikshank/pelican-bicycle/main/pelican-bicycle-web.webp" alt="A clay pelican in a blue scarf rides a red bicycle along a seaside boardwalk, two fish in the basket" loading="lazy"></a>
     <h2><a href="https://mattcruikshank.github.io/pelican-bicycle/">A pelican riding a bicycle</a></h2>
@@ -67,6 +102,23 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
     <div class="actions">
       <a href="https://mattcruikshank.github.io/pelican-bicycle/">Watch it</a><a href="https://github.com/MattCruikshank/pelican-bicycle/blob/main/scenes/pelican-bicycle.js">The code</a>
       <button type="button" data-copy="Generate a pelican riding a bicycle.">Copy the sentence</button>
+    </div>
+  </article>
+  <article class="card" id="bakery">
+    <h2><a class="media tile leaf" href="https://x.com/dextune/status/2131992519386808766">A fox opens the bakery</a></h2>
+    <p class="by">by <a href="https://x.com/dextune">DEXTUNE</a></p>
+    <p class="how">A tiny fox bakes on top of a hill while the day goes by and the lamps come on. <i>We have the post, not the code.</i></p>
+    <div class="actions">
+      <a href="https://x.com/dextune/status/2131992519386808766">Watch it on X</a>
+    </div>
+  </article>
+  <article class="card" id="krabi">
+    <a class="media" href="https://x.com/dextune/status/2132249216969748982" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://pbs.twimg.com/amplify_video_thumb/2132033984507138048/img/07ze4ORrsMUcCVyj.jpg" alt="A clay island with palm trees, two people waving, longtail boats, a monkey, a food stall and a hot air balloon" loading="lazy"></a>
+    <h2><a href="https://x.com/dextune/status/2132249216969748982">A day in clay Krabi</a></h2>
+    <p class="by">by <a href="https://x.com/dextune">DEXTUNE</a></p>
+    <p class="how">An island with longtail boats, a steaming Pad Thai stall, a monkey and lanterns at night. <i>We have the post, not the code.</i></p>
+    <div class="actions">
+      <a href="https://x.com/dextune/status/2132249216969748982">Watch it on X</a>
     </div>
   </article>
   <article class="card" id="programmer">
@@ -87,6 +139,24 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
       <a href="https://slop-drift.vercel.app">Play it</a><a href="https://github.com/Harshit17x/Slop-Drift/tree/main/src/render/clay">The code</a>
     </div>
   </article>
+  <article class="card" id="deaglepc">
+    <a class="media" href="https://x.com/DeaglePc/status/2137753425660272749" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://pbs.twimg.com/amplify_video_thumb/2137753401480159232/img/ksYVQhpfnKQKJBXs.jpg" alt="A clay penguin on an ice floe and a little clay orca in a puddle, under big coloured letters" loading="lazy" style="object-position: 50% 84%"></a>
+    <h2><a href="https://x.com/DeaglePc/status/2137753425660272749">A name with a penguin and an orca</a></h2>
+    <p class="by">by <a href="https://x.com/DeaglePc">deaglepc</a></p>
+    <p class="how">Four seconds that loop. The orca lost its fin in one version, and one changed number brought it back. <i>We have the post, not the code.</i></p>
+    <div class="actions">
+      <a href="https://x.com/DeaglePc/status/2137753425660272749">Watch it on X</a>
+    </div>
+  </article>
+  <article class="card" id="desk">
+    <a class="media" href="https://www.adamstirtan.net/" tabindex="-1"><div class="onair" data-from="https://cdn.jsdelivr.net/gh/adamstirtan/adamstirtan.net@09737b1576df1fa5a5544576f8c87e9919e57e73/" data-stage="https://cdn.jsdelivr.net/npm/claymation@1.4.0/skills/claymation/assets/stage/stage.js" data-scene="src/app/src/components/clayDeskScene.ts" role="img" aria-label="A clay desk with a wide monitor, a keyboard and a steaming mug, beside a small rack of servers">A desk on a home page</div></a>
+    <h2><a href="https://www.adamstirtan.net/">A desk on a home page</a></h2>
+    <p class="by">by <a href="https://github.com/adamstirtan">Adam Stirtan</a></p>
+    <p class="how">A desk with a steaming mug, a busy monitor and a rack of home servers, sculpted live in the page. Scroll down a little.</p>
+    <div class="actions">
+      <a href="https://www.adamstirtan.net/">Visit it</a><a href="https://github.com/adamstirtan/adamstirtan.net/blob/main/src/app/src/components/clayDeskScene.ts">The code</a>
+    </div>
+  </article>
   <article class="card" id="clay-cat">
     <a class="media" href="https://github.com/maxproske/clay-stickers" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="media/clay-cat.jpg" alt="A red clay cat with a crown on, both arms up, between four more of itself: in yellow glasses, waving, asleep and worried" loading="lazy"></a>
     <h2><a href="https://github.com/maxproske/clay-stickers">A red cat in five moods</a></h2>
@@ -96,12 +166,13 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
       <a href="https://github.com/maxproske/clay-stickers">See them all</a>
     </div>
   </article>
-  <article class="card" id="desk">
-    <h2><a class="media tile lilac" href="https://www.adamstirtan.net/">A desk on a home page</a></h2>
-    <p class="by">by <a href="https://github.com/adamstirtan">Adam Stirtan</a></p>
-    <p class="how">A desk with a steaming mug, a busy monitor and a rack of home servers, sculpted live in the page. Scroll down a little.</p>
+  <article class="card" id="castle">
+    <a class="media" href="https://github.com/kinchahoy/speaker-for-the-creds" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="media/castle.jpg" alt="A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors" loading="lazy"></a>
+    <h2><a href="https://github.com/kinchahoy/speaker-for-the-creds">A castle behind the moon</a></h2>
+    <p class="by">by <a href="https://github.com/kinchahoy">Varun Rao</a></p>
+    <p class="how">A sleepy keeper, a very polite robot, three keys and three doors, tucked away behind the moon in Speaker for the creds.</p>
     <div class="actions">
-      <a href="https://www.adamstirtan.net/">Visit it</a><a href="https://github.com/adamstirtan/adamstirtan.net/blob/main/src/app/src/components/clayDeskScene.ts">The code</a>
+      <a href="https://github.com/kinchahoy/speaker-for-the-creds">See the project</a><a href="https://github.com/kinchahoy/speaker-for-the-creds/blob/main/speaker/castle-clay.ts">The code</a>
     </div>
   </article>
   <article class="card" id="yours">
@@ -110,7 +181,9 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
     <div class="actions"><a href="https://github.com/fournarin/claymation/issues/new?template=made.yml">Send it</a><a href="https://github.com/fournarin/claymation/discussions/32">Only a drawing? Post it here</a></div>
   </article>
   </div>
-  <footer>Each piece belongs to the person who made it, and most pictures here come straight from their own pages. Is one of these yours, and you want it changed or gone? <a href="https://github.com/fournarin/claymation/issues/new">Say so</a> and we will do it.</footer>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/" } }</script>
+  <script type="module" src="alive.js"></script>
+  <footer>Each piece belongs to the person who made it, and most pictures here come straight from their own pages. Made something with claymation? We love showing it off, so it may turn up here with your name and a link back. Rather not, or want something changed? <a href="https://github.com/fournarin/claymation/issues/new">Tell us</a> and we'll take it down or put it right.</footer>
 </main>
 <script>
 const copy = async (text) => {

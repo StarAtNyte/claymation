@@ -49,7 +49,7 @@ function credits() {
   const faces = all.map(([login, { did }]) => link(`https://github.com/${login}`, `${login}.png`, `${login}: ${did}`));
   const list = all.map(([login, { did, pr = [] }]) => `${login in PEOPLE ? `<img src="gallery/people/${login}-clay.png" width="44" align="absmiddle" alt=""> ` : ''}<a href="https://github.com/${login}"><b>${login}</b></a>: ${[did, ...pr.map((n) => `<a href="${repo}/pull/${n}">#${n}</a>`)].join(' ')}`);
   const block = `<p align="center">\n${[...faces, link(`${repo}/labels/good%20first%20issue`, 'you.svg', 'You? Pick something small')].join('\n')}\n</p>\n\n<p align="center"><img src="gallery/people/everyone.webp" width="830" alt="A group photo in clay: ${Object.keys(PEOPLE).length - 1} creatures squeezed together on a green hill, hopping and laughing under confetti, each holding something from what they did, with a plain lump of clay among them"></p>\n\n<details>\n<summary><b>Who is who, and what they did</b></summary>\n\n${list.join('<br>\n')}\n\n</details>`;
-  const parts = md.split(/(<!-- \/?people -->)/); if (parts.length !== 5) throw new Error('README.md has lost its people marks');
+  const parts = md.replace(/("#come-and-help">)\d+ people/, `$1${all.length} people`).split(/(<!-- \/?people -->)/); if (parts.length !== 5) throw new Error('README.md has lost its people marks');
   parts[2] = `\n${block}\n`; fs.writeFileSync(file, parts.join(''));
 }
 
