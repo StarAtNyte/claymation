@@ -43,11 +43,13 @@ export { showKey };
 const lock = (id) => new Promise((ok) => { if (!navigator.locks) return ok(() => {}); navigator.locks.request(`clay-${id}`, { ifAvailable: true }, (l) => (l ? new Promise((free) => ok(free)) : ok(null))).catch(() => ok(null)); });
 const ready = (async () => { for (const w of await all('works')) if (w.turns.at(-1)?.state === 'working') { const free = await lock(w.id); if (!free) continue; w.turns.at(-1).state = 'paused'; await save(w); free(); } })().catch(() => {});
 
+// crypto.randomUUID is only there over https or on localhost; getRandomValues is there over plain http too.
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');
 async function make({ id, prompt = '', harness, model = '', images = [], drawing, care = 'balanced' }) {
   const who = MODELS[harness]; if (!who) throw bad('Choose Claude or OpenAI.'); const key = keyOf(harness); if (!key) { document.querySelector('#keyIn')?.focus(); throw bad(`Add your ${WHO[harness].name} API key first.`); }
   prompt = prompt.trim().slice(0, 8000); if (!prompt && !images.length && !drawing) throw bad('Say what to make, or add a picture.');
   if (jobs.size) throw bad('One is being made already. Wait for it, or stop it.');
-  const old = id ? await need(id) : null, w = old ?? { id: crypto.randomUUID().replace(/-/g, '').slice(0, 20), at: Date.now(), title: (prompt || 'From a picture').split('\n')[0].slice(0, 80), turns: [], scene: 0, code: '' }, n = w.turns.length + 1; model ||= who.first;
+  const old = id ? await need(id) : null, w = old ?? { id: newId(), at: Date.now(), title: (prompt || 'From a picture').split('\n')[0].slice(0, 80), turns: [], scene: 0, code: '' }, n = w.turns.length + 1; model ||= who.first;
   const given = [...images, ...(drawing ? [drawing] : [])].map((url, i, a) => ({ url, name: `${drawing && i === a.length - 1 ? 'drawing' : 'picture'}-${n}-${i + 1}.${url.startsWith('data:image/png') ? 'png' : 'jpg'}` }));
   const free = await lock(w.id); if (!free) throw bad('This piece is being made in another tab.');
   try {

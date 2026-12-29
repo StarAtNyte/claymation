@@ -50,6 +50,14 @@ const press = (p, sel) => p.js(`document.querySelector(${JSON.stringify(sel)}).c
 const settled = async (p, n) => { const t = await p.until(`studio.piece?.turns.length === ${n} && !studio.piece.busy`, 90000); assert.notEqual(t, -1, await p.js('JSON.stringify([studio.piece?.turns, document.querySelector("#problem").textContent])')); return p.js('studio.piece.turns.at(-1)'); };
 const withKey = async (p, key) => { await type(p, '#keyIn', key); await press(p, '#keySave'); };
 
+test('built for a folder of a host, nothing is asked for from the top of it', { skip: skip && skip.startsWith('npm') && skip, timeout: 120000 }, async () => {
+  const { build, serve } = await import('../studio/web/build.mjs'), out = await build(path.join(tmp, 'based'), '/clay/');
+  const ours = fs.readdirSync(out, { recursive: true }).filter((f) => /^(index\.html|studio[\\/].*\.(html|js))$/.test(f));
+  for (const f of ours) assert.doesNotMatch(fs.readFileSync(path.join(out, f), 'utf8'), /["'`]\/(studio|draw)\/|<base href="\/">/, f);
+  const s = await serve(out, 0, '/clay/'), from = `http://localhost:${s.address().port}`;
+  try { assert.deepEqual(await Promise.all(['/clay/', '/clay/studio/view.html', '/'].map(async (u) => (await fetch(from + u)).status)), [200, 200, 404]); } finally { s.close(); s.closeAllConnections(); }
+});
+
 test('Claude: a key, a model, a picture measured, clay on the canvas, and a change to it', { skip, timeout: 240000 }, async () => {
   const p = await page([['Measuring first.', ['measure_picture', { picture: 'picture-1-1.jpg' }]], ['', ['write_scene', { code: scene }], ['look', {}], ['compare', { only: 'ball' }], ['turn_around', {}]], ['', ['edit_scene', { edits: [{ find: 'not there', replace: 'x' }] }], ['look', { action: 'hop', times: [0.1, 0.2] }], ['write_scene', { nonsense: 1 }]], ['A red ball.'],
     ['', ['edit_scene', { edits: [{ find: '0xdb3f28', replace: '0x3b84cc' }] }]], ['Blue now.'], ['hold']]);
