@@ -11,7 +11,7 @@ let live = '', logs = kept('logs') !== '0', skew = 0, piece = null, events = nul
 
 // ---- the canvas: the drawing table, or the clay that was made
 let act = '';                                         // the animation that is playing: '' is the scene's own loop
-let on = 'sketch', paper = 'sketch';                 // the tab in view, and the last one you can draw on
+let on = 'draw', paper = 'draw';                     // the tab in view, and the last one you can draw on
 function tab(name) {
   on = name; if (name !== 'clay') paper = name; $('#clay').hidden = name !== 'clay'; $('#sketch-tab').hidden = name !== 'sketch'; $('#table').inert = name !== 'draw';
   for (const [id, n] of [['#tabSketch', 'sketch'], ['#tabDraw', 'draw'], ['#tabClay', 'clay']]) $(id).setAttribute('aria-selected', String(n === name));
@@ -158,7 +158,7 @@ $('#ask').onsubmit = async (e) => {
     { const w = await api('make', { id: piece?.id, prompt: $('#prompt').value, harness: $('#harness').value, model: $('#model').value, care: $('#care').value, images: pics, ...(withDrawing && drawn() && { drawing: drawing() }) }); $('#prompt').value = ''; pics = []; showPics(); useDrawing(false); open(w); }
   } catch (err) { $('#problem').textContent = err.message; } asking = false;
 };
-tab('sketch'); offer(); useDrawing(drawn());
+tab('draw'); offer(); useDrawing(false);
 makers = await api('harnesses').catch((e) => { $('#problem').textContent = e.message; return []; });
 $('#harness').replaceChildren(...makers.map((m) => Object.assign(new Option(m.installed ? m.name : `${m.name} (not installed)`, m.id), { disabled: !m.installed })));
 $('#harness').value = makers.find((m) => m.installed && m.id === kept('harness'))?.id ?? makers.find((m) => m.installed)?.id ?? ''; models(); hosted?.showKey();

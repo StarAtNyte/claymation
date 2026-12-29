@@ -11,8 +11,8 @@
 <main class="studio">
   <div class="stagebox">
     <nav class="tabs" role="tablist" aria-label="What is on the canvas">
-      <button type="button" role="tab" id="tabSketch" aria-selected="true" aria-controls="sketch-tab">Sketch</button>
-      <button type="button" role="tab" id="tabDraw" aria-selected="false" aria-controls="table">Instant clay</button>
+      <button type="button" role="tab" id="tabDraw" aria-selected="true" aria-controls="table">Instant clay</button>
+      <button type="button" role="tab" id="tabSketch" aria-selected="false" aria-controls="sketch-tab">Sketch</button>
       <button type="button" role="tab" id="tabClay" aria-selected="false" aria-controls="clay" disabled>Clay</button>
     </nav>
     <section class="table" id="table" aria-label="Drawing paper">
@@ -28,7 +28,7 @@
         <div class="acts"><button type="button" id="undo" disabled>Undo</button><button type="button" id="clear">Clear</button><button type="button" id="one">Draw one<span class="wide"> for me</span></button><button type="button" id="keep" disabled>Keep it</button></div></div>
       <p class="sr" id="say" role="status"></p>
     </section>
-    <section class="sheet" id="sketch-tab" aria-label="Sketch paper">
+    <section class="sheet" id="sketch-tab" aria-label="Sketch paper" hidden>
       <div class="easel"><canvas id="paper" aria-label="Sketch paper. Draw what you want made in clay."></canvas><i id="ring" hidden></i><p class="sketchHint" id="sketchHint">Draw what you want, then press Make it in clay.</p></div>
       <div class="kit" role="toolbar" aria-label="Brushes">
         <div class="set"><button type="button" data-tool="brush" title="B">Brush</button><button type="button" data-tool="eraser" title="E">Eraser</button><button type="button" data-tool="fill" title="F">Fill</button><button type="button" data-tool="line" title="L">Line</button><button type="button" data-tool="oval" title="O">Oval</button><button type="button" data-tool="box" title="R">Box</button></div>

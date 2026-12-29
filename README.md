@@ -27,7 +27,9 @@ Then it's yours to play with. Pick it up, throw it, and ask for animations, such
 
 ## Or draw it yourself
 
-No picture? Sketch one with brushes, fill and shapes, say what it should be, and press **Make it in clay**:
+On **Instant clay**, the first tab, anything you draw comes alive in clay right away, with no key and no waiting.
+
+For something more careful, go to **Sketch**. Draw it with brushes, fill and shapes, say what it should be, and press **Make it in clay**:
 
 <img src="gallery/studio/draw.webp" width="830" alt="The studio's sketch paper with a drawing of an orange cat, the prompt box and the API key box beside it">
 
