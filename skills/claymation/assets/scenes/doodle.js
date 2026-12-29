@@ -6,6 +6,7 @@
 // The scene draws each line in crayon, lets it swell into clay, drops it on the table and leaves it to itself. ops are
 // what was done to a creature, in order: stroke (a drawn line), limb (clay pulled out of the body), mark (a finger
 // dent or groove) or sticker (a ready-made piece of clay, see lib/claystickers.js). Points are in world units, y up, with the table at y = 0.
+// A stroke may have a width, 1 for an ordinary line. face: false beside the seed leaves a creature without a face.
 
 export const COLORS = { tomato: 0xdb3f28, mustard: 0xf0ae27, leaf: 0x4b9a4a, sky: 0x3b84cc, plum: 0x7a4690, pink: 0xf08fa9, bone: 0xe2cda4, liquorice: 0x2e2b30 };
 // The ready-made pieces (lib/claystickers.js has their shapes). Links hold their place in this list: add to its end.
@@ -22,6 +23,9 @@ const DIR = [0, 0.2, 1];
 // The camera for a page or a film: the table a fifth of the way up, room above for whatever gets drawn.
 export const view = (kit, camera, aspect, tall = 3.3, middle = tall * 0.33) => kit.frame(camera, aspect, aspect < 1
   ? { target: [0, middle, 0], dir: DIR, width: tall * 0.76, height: tall * 1.12, tallFov: 30 } : { target: [0, middle, 0], dir: DIR, width: tall * 0.9, height: tall });
+
+// How wide the crayon is for a line of this thickness. A fat line is drawn nearly as fat as its clay will be.
+export const crayonWidth = (width = 1) => 0.075 * (width > 1 ? 1 + (width - 1) * 1.7 : width);
 
 // A line of crayon on the paper, for scenes that show the drawing being made. grow(k) shows the first part of it.
 export function crayon(THREE, points, color, width = 0.075) {
@@ -53,7 +57,7 @@ const length = (p) => p.reduce((s, [x, y], i) => s + (i ? Math.hypot(x - p[i - 1
 
 // Do one thing to a creature. Strokes after the first, limbs and marks are in the creature's own space.
 export function perform(d, op) {
-  if (op.stroke) return d.add({ points: op.stroke, color: colorOf(op.color), local: d.pieces.length > 0 });
+  if (op.stroke) return d.add({ points: op.stroke, color: colorOf(op.color), width: op.width, local: d.pieces.length > 0 });
   if (op.limb) return d.pull(op.limb, true);
   if (op.sticker) return d.stick({ ...op, color: colorOf(op.color) });
   return d.mark(op.mark);
@@ -72,12 +76,12 @@ export function drawing({ who = [], draw = true, seconds = 8, tall, middle } = {
   const meta = { size: [1080, 1350], fps: 12, seconds, loop: true, still: seconds * 0.55, ...SET };
   return { meta, build({ THREE, kit, scene, camera, aspect }) {
     view(kit, camera, aspect, tall, middle);
-    const cast = who.map(({ seed = 1, ops }, i) => {
-      const d = kit.doodle([], { seed }); ops.forEach((o) => perform(d, o));
+    const cast = who.map(({ seed = 1, ops, face = true }, i) => {
+      const d = kit.doodle([], { seed, eyes: face }); ops.forEach((o) => perform(d, o));
       const low = Math.min(...ops[0].stroke.map((p) => p[1])), base = Math.max(0, low + d.foot), life = kit.alive(d, { seed, calm: true });
       // later lines were drawn in the creature's own space: put them back on the paper beside the first one
       const pens = ops.filter((o) => o.stroke).map((o, k) => {
-        const line = k ? o.stroke.map(([x, y]) => [x + d.origin[0], y - d.foot + base]) : o.stroke.map(([x, y]) => [x, y - low - d.foot + base]), mesh = crayon(THREE, line, colorOf(o.color));
+        const line = k ? o.stroke.map(([x, y]) => [x + d.origin[0], y - d.foot + base]) : o.stroke.map(([x, y]) => [x, y - low - d.foot + base]), mesh = crayon(THREE, line, colorOf(o.color), crayonWidth(o.width));
         return { mesh, poses: Math.round(Math.min(18, Math.max(k ? 3 : 9, length(line) * 3))) };
       });
       let at = 0; for (const p of pens) { p.from = at; at += p.poses + 1; p.mesh.visible = false; scene.add(p.mesh); }
@@ -119,8 +123,8 @@ export function starring(show, { who = [], size = [1080, 1080], still = show.met
     fit();
     // A drawing has a front and hardly a side: it turns toward where it is going, but never out of our sight.
     const front = Math.atan2(view.dir?.[0] ?? 0, view.dir?.[2] ?? 1), turn = () => { group.rotation.y = front + 0.6 * Math.sin(group.rotation.y - front); };
-    const put = ({ seed = 1, ops }, home, tall, wide, beside) => {
-      const d = kit.doodle([], { seed }); ops.forEach((o) => perform(d, o));
+    const put = ({ seed = 1, ops, face = true }, home, tall, wide, beside) => {
+      const d = kit.doodle([], { seed, eyes: face }); ops.forEach((o) => perform(d, o));
       const box = new THREE.Group(), k = beside ? Math.max(0.45 * tall / d.height, Math.min(beside * 0.9, 1.5 * tall / d.height, 2.2 * tall / d.width)) : Math.min(tall / d.height, wide / d.width); box.scale.setScalar(k); box.position.x = -(d.origin[0] + (d.left + d.right) / 2) * k; box.add(d.group); home.add(box);
       d.group.traverse((o) => { if (o.material?.userData.clay) o.material.userData.clay.uClayDetail.value *= 0.85; });   // a set's sun rakes across the marks
       const mid = (d.left + d.right) / 2, eyes = d.eyes.reduce((s, e) => s + e.p[0], 0) / (d.eyes.length || 1);

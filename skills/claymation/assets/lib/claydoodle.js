@@ -422,8 +422,8 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
     return { kind: 'cushion', under, f, bounds: [b[0] - pad, b[1] + (flat || -pad), on ? 0 : fwd - z - pad, b[2] + pad, b[3] + pad, zTop + pad], color, on, swell: s, depth, surface: Object.assign(on ? (x, y) => (at(x, y)[0] > 0 ? sunk(x, y) + front(at, depth)(x, y) : 0) : fwd ? (x, y) => (at(x, y)[0] > 0 ? fwd + front(at, depth)(x, y) : 0) : front(at, depth), { peak: zTop }) };
   };
 
-  const coilPiece = (pts, color) => {
-    const b = box(pts), r = body ? line : line * 1.35;
+  const coilPiece = (pts, color, width = 1) => {
+    const b = box(pts), r = (body ? line : line * 1.35) * width;
     const on = host(pts, 1), held = pts.map(([x, y]) => (on ?? body)?.surface?.(x, y) ?? 0);
     let path = pts.map(([x, y], i) => [x, y, on ? held[i] + r * 0.15 : held[i] * 0.75]);
     for (let pass = 0; pass < 3 && !on; pass++) path = path.map((p, i) => [p[0], p[1], (p[2] * 2 + (path[i - 1] ?? p)[2] + (path[i + 1] ?? p)[2]) / 4]);
@@ -526,16 +526,24 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
     return now;
   };
   let faced = null;
-  const reface = () => {
-    if (!eyes || !body?.surface) return;
-    const now = withStickers(drawnFace()); d.head = now.on; if (d.head) d.head.trunk = true; const key = JSON.stringify([now.eyes, now.mouth && [now.mouth.x, now.mouth.y, now.mouth.w, d.pieces.indexOf(now.mouth.piece)], now.taken?.map((p) => p.bounds), now.inWay?.map((p) => p.bounds), now.on?.bounds, now.said, now.low]); for (const p of d.pieces) p.mesh.visible = !now.hide?.includes(p);
-    if (key === faced) return; faced = key;
+  const faceless = () => {
     for (const e of d.eyes.splice(0)) { hull.remove(e.group); e.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
     for (const m of Object.values(d.mouths)) { hull.remove(m.mesh); m.mesh.geometry.dispose(); m.mesh.material.dispose(); }
-    d.mouths = {}; d.say = mouthAt = own = null; face(now);
+    d.mouths = {}; d.say = mouthAt = own = null;
+  };
+  // Without a face of its own, what was drawn stays as it was drawn, and only eyes out of the sticker box are eyes.
+  const unfaced = () => {
+    const now = withStickers({}), key = JSON.stringify([now.eyes]); if (key === faced) return; faced = key;
+    d.head = undefined; for (const p of d.pieces) p.mesh.visible = true; faceless(); if (now.eyes) face({ ...now, mute: true });
+  };
+  const reface = () => {
+    if (!body) return; if (!eyes) return unfaced(); if (!body.surface) return;
+    const now = withStickers(drawnFace()); d.head = now.on; if (d.head) d.head.trunk = true; const key = JSON.stringify([now.eyes, now.mouth && [now.mouth.x, now.mouth.y, now.mouth.w, d.pieces.indexOf(now.mouth.piece)], now.taken?.map((p) => p.bounds), now.inWay?.map((p) => p.bounds), now.on?.bounds, now.said, now.low]); for (const p of d.pieces) p.mesh.visible = !now.hide?.includes(p);
+    if (key === faced) return; faced = key;
+    faceless(); face(now);
   };
 
-  const face = ({ eyes: drawn, mouth, taken = [], inWay = [], on = body, said, low = [] } = {}) => {
+  const face = ({ eyes: drawn, mouth, taken = [], inWay = [], on = body, said, low = [], mute } = {}) => {
     let x, y, r, put, { apart } = look;
     if (on.surface) {
       const covered = (q) => { const e = clamp(q.r * 0.3, 0.035, 0.17); return taken.some(({ bounds: b }) => b[3] > q.x - e * 2.2 && b[0] < q.x + e * 2.2 && b[4] > q.y - e * 2.5 && b[1] < q.y + e * 1.1); };
@@ -551,7 +559,7 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
         }
         const n = new THREE.Vector3(h(ex - e, ey) - h(ex + e, ey), h(ex, ey - e) - h(ex, ey + e), 2 * e); n.z += n.length() * 0.8; return [[ex, ey, h(ex, ey) + r * 0.12], n.normalize()]; };
     } else {                                               // a coil looks out of its higher end, or its peak if it has one
-      const a = on.path[0], b = on.path.at(-1), top = on.path.reduce((m, p) => (p[1] > m[1] ? p : m)), peak = top[1] - max(a[1], b[1]) > (on.bounds[4] - on.bounds[1]) * 0.35, end = peak ? top : a[1] >= b[1] ? a : b; r = on.r * 0.85; apart = 1.04; [x, y] = end; y += on.r * 0.5;
+      const a = on.path[0], b = on.path.at(-1), top = on.path.reduce((m, p) => (p[1] > m[1] ? p : m)), peak = top[1] - max(a[1], b[1]) > (on.bounds[4] - on.bounds[1]) * 0.35, end = peak ? top : a[1] >= b[1] ? a : b; r = min(on.r * 0.85, 0.17); apart = 1.04; [x, y] = end; y += on.r * 0.5;
       put = (ex, ey) => [[ex, ey, on.r * 0.75], new THREE.Vector3(0, 0, 1)];
     }
     while (apart > 1.04 && on.surface && [-1, 1].some((s) => on.surface(x + s * r * (apart + 0.85), y) <= r * 0.5)) apart = max(1.04, apart - 0.14);   // both on the head
@@ -566,7 +574,7 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
       for (const s of [-1, 1]) { const e = makeEye(r * (1 - s * look.uneven), on.color, seed + s, look.brows && !mouth ? s : 0); [e.p, e.n] = put(x + s * r * apart, y + (s < 0 ? r * 0.06 : 0)); d.eyes.push(e); hull.add(e.group); }
     }
     if (said) { mouthAt = [said.x, said.y, said.w * 1.1, said.h * 1.2]; own = said; return; }
-    if (!on.surface) return;
+    if (!on.surface || mute) return;
     if (mouth) x = mouth.x;
     let my = mouth ? mouth.y : y - r * (drawn?.length === 1 ? 1.65 : 2.05); if (!mouth) for (const q of low) if (abs(q.x - x) < q.w + r && q.y < my + r * 0.5 && q.y > my - r * 2) my = q.y - r * 0.5;      // under a nose or a moustache that was stuck on
     const reach = (s) => { let q = 0; while (q < r * 3 && on.surface(x + s * q, my - r * 0.3) > r * 0.4) q += r * 0.1; return q; }, [ml, mr] = [reach(-1), reach(1)];
@@ -668,18 +676,26 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
   };
 
   // local: the points are already in the creature's own space (a stroke added to one that has been standing about).
-  d.add = ({ points, color = d.coat, local = false }) => {
+  // width: how thick a line is, against an ordinary one. A filled shape has its outline for that.
+  d.add = ({ points, color = d.coat, local = false, width = 1 }) => {
     const b = box(points), size = hypot(b[2] - b[0], b[3] - b[1]);
     if (!d.origin) { d.origin = [(b[0] + b[2]) / 2, b[1]]; d.coat = color; }
     const closed = isClosed(points), pts = tidy(local ? points : points.map(([x, y]) => [x - d.origin[0], y - d.origin[1]]), max(size / 70, 0.012));
     const met = body ? joint(closed ? [...pts] : pts) : null;
     // A head drawn just short of its body is brought up to it, or it would float there.
     if (closed && met?.to && met.gap < 0.16) { const [x, y] = pts[min(met.i, pts.length - 1)], k = (met.gap + line) / met.gap; pts.forEach((p, n) => { pts[n] = [p[0] + (met.to[0] - x) * k, p[1] + (met.to[1] - y) * k]; }); }
-    const piece = closed ? cushionPiece(pts, color) : coilPiece(pts, color); piece.trace = pts;
+    const piece = closed ? cushionPiece(pts, color) : coilPiece(pts, color, width); piece.trace = pts;
     d.pieces.push(piece); body ??= piece; build(piece); if (met) hang(piece, met); refit();
     if (piece === body) { if (eyes) face(); } else { d.done.push({ piece }); reface(); settleAll(); }
     d.pose();
     return piece;
+  };
+
+  // Give it a face, or take ours away. Eyes that were stuck on stay either way.
+  d.wearFace = (on = true) => {
+    if (on === eyes) return; eyes = on; faced = null; if (!body) return;
+    if (on && !body.surface) { faceless(); face(); } else reface();
+    refit(); settleAll(); d.pose();
   };
 
   // Pull a limb out of the body along a path of [x, y]. While it grows it is a piece of its own; done melts it in.

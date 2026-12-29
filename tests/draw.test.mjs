@@ -77,6 +77,23 @@ test('a link opens as the same drawing', () => {
   const long = simplify(Array.from({ length: 4000 }, (_, i) => [Math.sin(i) * 2, 1 + Math.cos(i * 1.7)])); assert.ok(long.length <= 255 && decode(encode([{ seed: 1, ops: [{ stroke: long, color: 'sky' }] }])), 'a very long scribble fits');
 });
 
+test('a line can be thin or fat, and a creature can go without a face, in its clay, its link and its code', async () => {
+  const bar = [[0, 0], [0.1, 0.4], [0.1, 0.8], [0.12, 1.2]], fat = (width) => { const d = kit.doodle([{ points: bar, color: 0x3b84cc, width }]); d.pose(); solid(d); const w = d.width; d.dispose(); return w; };
+  assert.ok(fat(0.4) < fat(1) && fat(3) > fat(1) * 2, 'as thick as it was drawn'); const same = kit.doodle([{ points: ring(0.5) }]), wide = kit.doodle([{ points: ring(0.5), width: 3 }]); assert.equal(same.width, wide.width, 'a filled shape is as big as its outline');
+  for (const points of [ring(0.6), bar]) {
+    const d = kit.doodle([{ points, color: 0x3b84cc }]), life = kit.alive(d, { seed: 1, calm: true }); assert.equal(d.eyes.length, 2); d.wearFace(false); assert.equal(d.eyes.length, 0); assert.equal(Object.keys(d.mouths).length, 0);
+    for (const act of Object.keys(kit.ACTS)) { life.play(act); for (let i = 0; i < 40 && life.busy; i++) life.step(); } solid(d); assert.equal(Object.keys(d.mouths).length, 0, 'nothing it does brings a mouth back');
+    const s = d.stick({ sticker: 'eyes', ...kit.fitting(d, 'eyes') }); assert.equal(d.eyes.length, 2, 'eyes that were stuck on are its eyes'); d.pose(); assert.equal(Object.keys(d.mouths).length, 0, 'and bring no mouth'); d.unstick(s); assert.equal(d.eyes.length, 0);
+    d.wearFace(true); assert.equal(d.eyes.length, 2, 'and back again'); d.dispose();
+  }
+  const dots = kit.doodle([{ points: ring(0.6) }], { eyes: false }); for (const x of [-0.2, 0.2]) dots.add({ points: ring(0.06, 16, 1, 1.2).map(([a, b]) => [a + x, b - 0.4]), color: 0x2e2b30, local: true }); assert.equal(dots.eyes.length, 0); assert.ok(dots.pieces.every((p) => p.mesh.visible), 'dots that were drawn stay dots');
+  dots.wearFace(true); assert.equal(dots.eyes.length, 2); assert.ok(dots.pieces.some((p) => !p.mesh.visible), 'until it has a face, and they are the eyes'); dots.wearFace(false); assert.ok(dots.pieces.every((p) => p.mesh.visible));
+  const some = [{ seed: 9, face: false, ops: [{ stroke: bar, color: 'sky', width: 2.5 }, { stroke: [[0, 0.5], [0.4, 0.7]], color: 'leaf' }] }, { seed: 4, ops: [{ stroke: ring(0.4), color: 'pink' }] }], [one, two] = decode(encode(some));
+  assert.equal(one.face, false); assert.deepEqual(one.ops.map((o) => o.width), [2.5, undefined]); assert.ok(!('face' in two)); assert.equal(encode([one, two]), encode(some));
+  assert.match(sceneCode(some), /seed: 9, face: false, ops/); assert.match(sceneCode(some), /width: 2\.5/); assert.equal(sceneCode(some).match(/face:/g).length, 1);
+  const { cast } = scene.drawing({ who: some }).build({ THREE, kit, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), aspect: 0.8, headless: true }); assert.deepEqual(cast.map((c) => c.d.eyes.length), [0, 2], 'and so it is in the film');
+});
+
 test('a mangled link is no drawing, not a broken one', () => {
   const good = encode(who);
   for (const bad of ['', 'films', 'install', '2', '1abcdefgh', '2!!', '<script>', good.slice(0, 40), `${good}AAAA`, '2AAAAAAAAAAAA', good.replace(/^2/, '3')]) { const w = decode(bad); if (w) for (const { ops } of w) assert.ok(ops[0].stroke.length > 1, bad); }

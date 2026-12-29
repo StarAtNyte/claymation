@@ -27,7 +27,9 @@ export interface Doodle {
   origin: Point | null; foot: number; height: number; width: number; left: number; right: number;
   legs: unknown[]; arms: number;
   /** Stick another drawn line on. local: the points are in the creature's own space. */
-  add(stroke: { points: Point[]; color?: number; local?: boolean }): PieceOfDoodle;
+  add(stroke: { points: Point[]; color?: number; local?: boolean; /** How thick a line is, 1 for an ordinary one. */ width?: number }): PieceOfDoodle;
+  /** Give it a face, or take it away. Eyes that were stuck on stay. */
+  wearFace(on?: boolean): void;
   /** Pull a limb out of the body along a path. done melts it in. */
   pull(path: Point[], done?: boolean): void;
   mark(m: FingerMark): FingerMark;
@@ -59,4 +61,4 @@ export declare const REST: DoodlePose;
 export declare function isClosed(points: Point[]): boolean;
 /** Even, smoothed points along a hand-drawn line, with its corners kept. */
 export declare function tidy(points: Point[], step?: number): Point[];
-export declare function doodle(strokes?: { points: Point[]; color?: number }[], options?: { seed?: number; line?: number; eyes?: boolean }): Doodle;
+export declare function doodle(strokes?: { points: Point[]; color?: number; width?: number }[], options?: { seed?: number; line?: number; eyes?: boolean }): Doodle;
