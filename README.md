@@ -13,15 +13,23 @@
 | <img src="gallery/studio/robot.webp" width="420" alt="A round yellow clay robot waters a sunflower from a red can"><br>*"A round robot watering a sunflower"*, then *"Make the robot yellow"* | <img src="gallery/studio/cat.webp" width="420" alt="A tabby clay cat with a red scarf sits on a round mat"><br>*"Make my cat in clay, sitting like this"*, with a photo, then *"Give it a small red scarf"* |
 | <img src="gallery/studio/snail.webp" width="420" alt="A clay snail with a red spiral shell stretches and looks around"><br>*"A small clay snail. Keep it simple."* | <img src="gallery/studio/raya-glasses.webp" width="420" alt="Raya takes the goggles off"><br>*"Make an animation where Raya takes off their glasses"* |
 
-## What it looks like
+## From a picture to clay
 
-Sketch it with brushes, fill and shapes, or add a picture:
+Give it a picture, and it makes that in clay:
 
-<img src="gallery/studio/draw.webp" width="830" alt="The studio's sketch paper with a drawing of an orange cat, the prompt box and the API key box beside it">
+| The picture | The clay |
+| --- | --- |
+| <img src="gallery/studio/raya-picture.webp" width="420" alt="A drawing of Raya: an angry orange creature in goggles, holding a stylus"> | <img src="gallery/studio/raya-clay.webp" width="420" alt="The same creature sculpted in clay, in the same pose"> |
 
-The clay lands on the canvas. Pick it up, throw it, play its animations, and ask for changes:
+Then it's yours to play with. Pick it up, throw it, and ask for animations, such as the dance above:
 
 <img src="gallery/studio/studio.webp" width="830" alt="Raya in clay on the canvas with the animations menu open and the log of the work beside it">
+
+## Or draw it yourself
+
+No picture? Sketch one with brushes, fill and shapes, say what it should be, and press **Make it in clay**:
+
+<img src="gallery/studio/draw.webp" width="830" alt="The studio's sketch paper with a drawing of an orange cat, the prompt box and the API key box beside it">
 
 ## What this fork adds
 
