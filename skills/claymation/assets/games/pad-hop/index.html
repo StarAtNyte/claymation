@@ -125,7 +125,10 @@
           best = g.score; $('best').textContent = best;
           try { localStorage.setItem('pad-hop-best', best); } catch { /* blocked or full */ }
         }
-        if (!live.demo) (g.cause === 'splash' ? sound.splash() : sound.thud());
+        if (!live.demo) {
+          g.cause === 'splash' ? sound.splash() : sound.thud();
+          if (newBest) sound.newBest();
+        }
         if (!live.demo) setTimeout(() => card(`<h1>${g.cause === 'splash' ? 'Splash!' : 'Into the reeds!'}</h1>${g.score} ${g.score === 1 ? 'row' : 'rows'}${newBest ? ', your best yet' : ''}.<br>${touch ? 'Tap' : 'Press any arrow'} to go again.`), 700);
       }
       if (g.state !== 'over') ended = false;

@@ -164,7 +164,7 @@ npx claymation creature.js --mp4 --size post
 
 ## Words and logos
 
-`text()` rolls letters from coils of clay, one mesh per letter, so each one can hop or wave on its own. Three styles: `coil` (rolled snakes), `slab` (cut from a pressed sheet) and `puffy`. The built-in font has A to Z, 0 to 9 and common punctuation.
+`text()` rolls letters from coils of clay, one mesh per letter, so each one can hop or wave on its own. Three styles: `coil` (rolled snakes), `slab` (cut from a pressed sheet) and `puffy`. The built-in font has A to Z, 0 to 9, common punctuation and $ € £ ¥.
 
 ```js
 const sign = kit.text('OPEN', 0xf4e9d6, { style: 'slab', size: 0.6 });
@@ -208,7 +208,7 @@ skills/claymation/
                            sculptor), claypost.js (lens), claystage.js (one stage for the browser and the
                            headless renderer), claytext.js (letters and logos), claydoodle.js and clayalive.js
                            (a drawn line becomes a creature, and acts), clayexport.js (GLB and OBJ)
-  assets/scenes/           bunny.js (the shortest), starter.js, doodle.js (the front page's drawings) and five worked scenes
+  assets/scenes/           ball.js (the shortest), bunny.js, starter.js, doodle.js (the front page's drawings) and five worked scenes
   assets/games/pad-hop/    a complete game: pure rules, clay view, HTML input and HUD
   assets/pages/landing/    a landing page with a live clay hero that blends into the page
   assets/stage/            mountStage() for any page, and a full-window viewer

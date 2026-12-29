@@ -119,7 +119,7 @@ export function keep({ finish, recipe, encode, sceneCode, kit, given, still, foc
   if (given && Object.hasOwn(PLACES, given.place)) {
     asked = true; stand(given.place); if (given.words) $('#word').value = given.words.slice(0, 40);
     const [title, back] = [$('#shelfName'), $('#close')].map((el) => { const was = el.textContent; return (t) => { el.textContent = t ?? was; }; });
-    title(window.gift?.[0]); back(tr('back', 'Draw one back')); shelf.addEventListener('close', () => { title(); back(); document.documentElement.classList.remove('gift'); word(); }, { once: true }); show();
+    title(window.gift?.[0]); heading.lang = document.querySelector('.say h1').lang; back(tr('back', 'Draw one back')); shelf.addEventListener('close', () => { title(); heading.lang = ''; back(); document.documentElement.classList.remove('gift'); word(); }, { once: true }); show();
   }
   for (const r of document.querySelectorAll('[name=place]')) r.onchange = () => { place = r.value; asked = true; lead(); build(); };
   shelf.addEventListener('close', () => { turn++; clearTimeout(slow); pending = null; building = false; strike(); setOpen(false); if (!order || order.over) { worker?.terminate(); worker = null; } });

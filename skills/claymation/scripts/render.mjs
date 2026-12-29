@@ -162,7 +162,9 @@ function makeGL(w, h, preferGL2 = true) {
   const attrs = { alpha: true, preserveDrawingBuffer: true, antialias: false };
   const tries = [];
   if (preferGL2) {
-    if (process.platform === 'linux' && !process.env.DISPLAY && !process.env.HEADLESS_GL_BACKEND) {
+    // Without a GPU the native library prints two alarming lines about libEGL before it falls back, so don't ask it.
+    const gpu = ['/dev/dri', '/dev/nvidiactl', '/dev/dxg'].some((d) => fs.existsSync(d));
+    if (process.platform === 'linux' && gpu && !process.env.DISPLAY && !process.env.HEADLESS_GL_BACKEND) {
       tries.push([{ ...attrs, failIfMajorPerformanceCaveat: true }, { contextType: 'webgl2', backend: 'opengles' }]);
     }
     tries.push([attrs, { contextType: 'webgl2' }]);

@@ -7,20 +7,27 @@ on:
     branches: [main]
   schedule:
     - cron: '23 */6 * * *'     # keeps the star count and the likes fresh on days without a merge
+  workflow_run:                # the README says whether the tests pass, so say it again when they finish
+    workflows: [Test]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read      # how the last tests went (site/proof/facts.mjs)
   issues: write     # the likes on the page of things people made (site/made/votes.mjs)
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
+    # A pull request's tests from somebody's own main branch arrive here too, and have nothing to publish. The
+    # concurrency is the job's, so that a run which is skipped does not cancel one that is publishing.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -48,11 +55,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node site/made/votes.mjs votes.json
+      - name: Look up npm and the tests for the README's pictures
+        if: steps.pages.outputs.on == 'true' && github.repository == 'fournarin/claymation'
+        continue-on-error: true     # without them the pictures make no claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node site/proof/facts.mjs facts.json
       - name: Put the site together
         if: steps.pages.outputs.on == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VOTES: votes.json
+          FACTS: facts.json
         run: STARS=$(gh api "repos/${{ github.repository }}" --jq .stargazers_count || true) node site/build.mjs _site
       - uses: actions/configure-pages@v5
         if: steps.pages.outputs.on == 'true'

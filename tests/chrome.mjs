@@ -6,7 +6,7 @@ const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 't
 export function serve(dir, { delay = 0, fail = () => false } = {}) {
   const hits = [];
   const server = http.createServer(async (q, r) => {
-    const url = decodeURIComponent(q.url.split('?')[0]); hits.push(url); let f = path.join(dir, url); if (f.endsWith('/')) f += 'index.html';
+    const url = decodeURIComponent(q.url.split('?')[0]); hits.push(url); let f = path.join(dir, url); if (url.endsWith('/')) f += 'index.html';
     if (server.fail(url)) { r.writeHead(503); return r.end(); }
     if (server.delay) await wait(server.delay);
     await server.hold?.(url);

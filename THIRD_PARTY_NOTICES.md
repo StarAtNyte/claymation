@@ -5,6 +5,7 @@ The kit, the scenes and the skill are original work under the [MIT licence](LICE
 | File | What it is | Licence |
 | --- | --- | --- |
 | `site/draw/fonts/archivo.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo), the variable font, by The Archivo Project Authors | SIL Open Font License 1.1, in `site/draw/fonts/OFL.txt` |
+| `site/proof/letters.json` and the lettering of `gallery/number-one-*.webp` | Outlines from [Cinzel](https://github.com/NDISCOVER/Cinzel), the font, by The Cinzel Project Authors | SIL Open Font License 1.1, the same text as in `site/draw/fonts/OFL.txt` |
 | `site/draw/vendor/mp4-muxer.js` | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) 5.2.2, by Vanilagy | MIT, in `site/draw/vendor/mp4-muxer.LICENSE` |
 | `site/playground/vendor/codemirror.js` | [CodeMirror](https://codemirror.net) 6, bundled by `scripts/editor.mjs` | MIT |
 

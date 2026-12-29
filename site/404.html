@@ -23,15 +23,27 @@
       font: 600 18px/1.5 Archivo, system-ui, sans-serif;
     }
     main { padding: 2rem 1rem; }
-    .clay {
+    button {
+      display: block;
+      margin: 2em auto 1.8em;
+      padding: 0;
+      border: 0;
+      border-radius: 2em;
+      background: none;
+      font: inherit;
       font-size: min(5vw, 19px);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .clay {
+      display: block;
       width: 12em;
       height: 4em;
-      margin: 2em auto 1.8em;
       border-radius: 55% 45% 36% 41% / 76% 72% 28% 24%;
       background: radial-gradient(ellipse at 35% 10%, #ff7952, #db3f28 60%, #a82d1c);
       box-shadow: inset 0 -.4em .6em #81241766, .25em .4em .55em #54280c40;
       transform: rotate(-3deg);
+      transform-origin: bottom;
     }
     .clay::before, .clay::after {
       content: '';
@@ -47,14 +59,21 @@
     h1 { font-size: clamp(1.6rem, 5vw, 2.75rem); line-height: 1.1; letter-spacing: -.04em; }
     a { display: inline-block; padding: .6em 1.3em; background: #2b2422; color: #fff6e5; border-radius: 2em; }
     a:hover { background: #553b30; }
-    a:focus-visible { outline: 3px solid #2b2422; outline-offset: 4px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #2b2422; outline-offset: 4px; }
   </style>
 </head>
 <body>
   <main>
-    <div class="clay" aria-hidden="true"></div>
+    <button type="button" aria-label="Squash the clay"><span class="clay"></span></button>
     <h1>404. Someone sat on this page.</h1>
     <a href="/claymation/">Back to drawing</a>
   </main>
+  <script>
+    const clay = document.querySelector('.clay');
+    clay.parentElement.onclick = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      clay.animate({ scale: ['1', '1.15 .55', '.94 1.12', '1.04 .94', '1'] }, { duration: 650, easing: 'ease-out' });
+    };
+  </script>
 </body>
 </html>

@@ -45,6 +45,7 @@ test('no context is created and no sound plays before the first unlock', () => {
   const sound = createClaySounds({ createContext: () => { created++; return fake.ctx; }, storage: memoryStorage() });
   assert.equal(sound.plop(), false);
   assert.equal(sound.splash(), false);
+  assert.equal(sound.newBest(), false);
   assert.equal(created, 0, 'audio stays uncreated until a key press or tap unlocks it');
   assert.equal(fake.oscs.length, 0);
 });
@@ -87,6 +88,7 @@ test('muted is remembered in storage and silences every sound', () => {
   sound.unlock();
   assert.equal(sound.plop(), false);
   assert.equal(sound.splash(), false);
+  assert.equal(sound.newBest(), false);
   assert.equal(fake.oscs.length, 0);
 
   assert.equal(sound.toggle(), false);
@@ -110,6 +112,23 @@ test('a missing or throwing AudioContext or storage never breaks the game', () =
   assert.equal(broken.splash(), false);
 });
 
+test('newBest plays short ascending notes after the splash finishes and stays quiet', () => {
+  const fake = fakeAudio();
+  const sound = createClaySounds({ createContext: () => fake.ctx, storage: memoryStorage() });
+  sound.unlock();
+  assert.equal(sound.newBest(), true);
+  assert.ok(fake.oscs.length >= 3 && fake.oscs.length <= 4, 'three or four short notes');
+  const freqs = fake.oscs.map((o) => o.frequency.calls[0][1]);
+  const starts = fake.oscs.map((o) => o.started[0]);
+  const vols = fake.gains.slice(1).map((g) => g.gain.calls[0][1]);
+  assert.ok(starts[0] >= 0.34, 'starts after the 0.32 s splash and its tail');
+  for (let i = 1; i < fake.oscs.length; i++) {
+    assert.ok(freqs[i] > freqs[i - 1], 'each note steps up in pitch');
+    assert.ok(starts[i] > starts[i - 1], 'notes follow each other in time');
+  }
+  for (const v of vols) assert.ok(v <= 0.12, 'stays as quiet as the other sounds');
+});
+
 test('the page wires the m key, the HUD button and the hop and splash sounds', () => {
   const html = readFileSync(path.resolve(here, '..', 'skills/claymation/assets/games/pad-hop/index.html'), 'utf8');
   assert.match(html, /id="mute"/, 'a small HUD mute button');
@@ -118,6 +137,7 @@ test('the page wires the m key, the HUD button and the hop and splash sounds', (
   assert.match(html, /sound\.unlock\(\)/, 'audio waits for a press or tap');
   assert.match(html, /sound\.plop\(\)/, 'a plop on each accepted hop');
   assert.match(html, /sound\.splash\(\)/, 'a splash when the frog falls in');
+  assert.match(html, /sound\.newBest\(\)/, 'a new-best chime when beating the best score');
 });
 
 test('the pure game rules stay free of browser audio APIs', () => {

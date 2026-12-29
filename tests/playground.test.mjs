@@ -100,6 +100,21 @@ test('the frame buttons have names, pause first and wrap round the ends', () => 
   assert.deepEqual(step(0, -1), ['pause', 23], 'before the start is the end');
 });
 
+test('the transport tooltips name their keys, and the play tooltip follows its state', () => {
+  const html = read('site/playground/index.html'), js = read('site/playground/playground.js');
+  assert.match(html, /<button[^>]*id="play"[^>]*title="Pause \(Space\)"/);
+  assert.match(html, /<button[^>]*id="back"[^>]*title="One frame back \(,\)"/);
+  assert.match(html, /<button[^>]*id="next"[^>]*title="One frame forward \(\.\)"/);
+  const body = js.match(/function label\(\) \{\n([\s\S]*?)\n\}/)[1];
+  const label = (playing) => {
+    const play = { setAttribute(name, value) { this[name] = value; } };
+    new Function('playing', '$', body)(playing, () => play);
+    return [play['aria-label'], play.title];
+  };
+  assert.deepEqual(label(true), ['Pause', 'Pause (Space)']);
+  assert.deepEqual(label(false), ['Play', 'Play (Space)']);
+});
+
 test('Space toggles playback and comma and period step only when no control has focus', () => {
   const js = read('site/playground/playground.js');
   const body = js.match(/function playbackKey\(e\) \{([\s\S]*?)\n\}/)[1];

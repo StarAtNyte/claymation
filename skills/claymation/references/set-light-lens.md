@@ -47,6 +47,7 @@ Pick the backdrop colour from the subject's world, desaturated: a pale sky blue 
 | `overcast` | flat, soft, shadowless | calm, diagrammatic, small icons |
 | `rainy` | cool, soft, low contrast, slightly dim | wet days, grey skies, melancholy scenes. Pair with a blue-grey backdrop |
 | `night` | blue moonlight with a strong rim | night scenes. Add warm `PointLight`s in windows or lamps for contrast |
+| `candle` | warm, dim, one low light close by with long shadows | bedtime scenes, a birthday cake, anything lit by a flame |
 
 White things (snow, sugar, a white cat) pick up the warm key of `morning` and `golden` and come out beige. For a white world use `overcast`, or `studio` with a cool backdrop, or a custom preset with a white key.
 

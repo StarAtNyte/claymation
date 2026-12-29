@@ -25,7 +25,7 @@ The kit in `assets/lib/` handles 2 to 4 for you. Your job is mostly 1: model the
 | `assets/lib/claytext.js` | `text` (words rolled or cut from clay, one mesh per letter) and `logo` (any SVG path as a clay slab), plus `textShape` and `logoShape` for the shapes alone |
 | `assets/lib/clayexport.js` | `toGLB` and `toOBJ`: the scene as a 3D model, with the loop as stop-motion keyframes |
 | `assets/stage/` | `stage.js` (`mountStage` for any web page) and `index.html` (a full-window viewer for any scene) |
-| `assets/scenes/` | `bunny.js` (the shortest whole scene), `starter.js` (copy this to begin), `lily-pond.js`, `breakfast.js`, `balloon-hill.js`, `snail-log.js` (a tall 9:16 reel), `clay-letters.js` (a word and a logo in clay), `doodle.js` (a drawing that swells into clay and comes alive; its `starring()` gives a drawing the lead in the pond, the hill or the letters) |
+| `assets/scenes/` | `ball.js` (the shortest whole scene), `bunny.js`, `starter.js` (copy this to begin), `lily-pond.js`, `breakfast.js`, `balloon-hill.js`, `snail-log.js` (a tall 9:16 reel), `clay-letters.js` (a word and a logo in clay), `doodle.js` (a drawing that swells into clay and comes alive; its `starring()` gives a drawing the lead in the pond, the hill or the letters) |
 | `assets/games/pad-hop/` | A complete endless hopper game. Pure rules in `logic.js`, clay view in `scene.js`, HUD and input in `index.html` |
 | `assets/pages/landing/` | A landing page with a live clay hero that blends into the page |
 | `scripts/render.mjs` | Headless renderer for stills, contact sheets, MP4, WebP, GIF and `--stats`, and `--glb` / `--obj` export |
@@ -94,7 +94,7 @@ Read `references/shapes.md` before modelling anything non-trivial. The short ver
 - Four-legged animals: `kit.critter()` (see "Animals" in `references/shapes.md`), never a loaf with a face blended on.
 - Waves and seas: `kit.sea()` (see "Waves and the sea" in `references/shapes.md`), never coils laid on a flat slab.
 - Flames, glows and beams are not clay: an unlit flame, a warm point light, and `kit.glow()` for visible light. See "Flames, glows and beams" in `references/set-light-lens.md`.
-- Words are `kit.text('HELLO', colours, { style })`, one mesh per letter, each standing on its own foot so it can hop. Logos, icons and any script the built-in font lacks (it has A to Z, 0 to 9 and punctuation) are `kit.logo(svgPathData, colour)`. See "Words and logos" in `references/shapes.md`.
+- Words are `kit.text('HELLO', colours, { style })`, one mesh per letter, each standing on its own foot so it can hop. Logos, icons and any script the built-in font lacks (it has A to Z, 0 to 9, punctuation and $ € £ ¥) are `kit.logo(svgPathData, colour)`. See "Words and logos" in `references/shapes.md`.
 
 ### 4. Look at it, then fix it
 

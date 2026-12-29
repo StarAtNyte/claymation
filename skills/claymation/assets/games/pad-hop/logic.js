@@ -78,7 +78,6 @@ export class Game {
   // responsive. Returns true when the press was taken.
   input(cmd, t) {
     if (this.state === 'over') return false;
-    if (this.state === 'ready') this.state = 'playing';
     if (this.hopping) { this.queued = cmd; return true; }
     return this.#hop(cmd, t);
   }
@@ -92,6 +91,7 @@ export class Game {
     else if (cmd === 'right') to = { row, x: x + STEP };
     else return false;
     if (this.row(to.row).bank) to.x = Math.max(-EDGE + 0.4, Math.min(EDGE - 0.4, to.x));
+    if (this.state === 'ready') this.state = 'playing';
     this.hopping = { from: { row, x }, to, t0: t, cmd };
     return true;
   }

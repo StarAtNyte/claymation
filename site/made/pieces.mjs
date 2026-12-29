@@ -11,7 +11,7 @@
 //   post:    true when all we have seen is the maker's post. The card says so, and so does the front page
 //   ask:     the sentence it was made from, when the maker has published it
 //   colour:  the clay the title sits on while there is no picture
-//   picture: { still, clip, aspect, alt, from }. `from` is the part to show of a tall one, such as '50% 82%'. Shown straight from the address where its maker published it, so it is never copied
+//   picture: { still, clip, moving, aspect, alt, from }. `clip` is a film that plays while it is on screen, and `moving` the same as an animated picture, for the README. `from` is the part to show of a tall one, such as '50% 82%'. Shown straight from the address where its maker published it, so it is never copied
 //            into this MIT repository, and it is gone here when they take it down there. Only with a `yes`, the address where
 //            the maker allows a copy (their licence, or their answer), may it be a file in site/made/media.
 //   live:    { from, stage, scene, alt } for a scene with no picture to show: the pages play it from the maker's repository, at the one commit named in
@@ -34,7 +34,7 @@ export const PIECES = [
     what: 'The whole of NetHack, the dungeon game from 1987, with a clay model for every monster, object and trap. Stand on something and the hero looks it over. You run it on your own computer.',
     see: 'https://github.com/ammelto/clayhack', seeLabel: 'Get the game',
     code: 'https://github.com/ammelto/clayhack/tree/main/src/models', colour: 'night',
-    picture: { still: 'https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg', aspect: '16 / 9', from: '50% 0%', alt: 'ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters' },
+    picture: { still: 'clayhack.jpg', clip: 'clayhack.mp4', moving: 'clayhack.webp', aspect: '16 / 9', yes: 'https://github.com/ammelto/clayhack/blob/main/LICENSE.md', alt: 'ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters' },   // rendered by us from their title scene, under the game's own licence (CREDITS.md)
   },
   {
     id: 'jog', title: 'Just out for a jog', by: 'jhic', who: 'https://github.com/jhic',
@@ -101,7 +101,7 @@ export const PIECES = [
     what: 'A sleepy keeper, a very polite robot, three keys and three doors, tucked away behind the moon in Speaker for the creds.',
     see: 'https://github.com/kinchahoy/speaker-for-the-creds', seeLabel: 'See the project',
     code: 'https://github.com/kinchahoy/speaker-for-the-creds/blob/main/speaker/castle-clay.ts', colour: 'night',
-    picture: { still: 'castle.jpg', aspect: '16 / 9', alt: 'A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors', yes: 'https://github.com/kinchahoy/speaker-for-the-creds/blob/main/LICENSE' },   // our still from their scene, MIT, Copyright (c) 2026 Varun Rao
+    picture: { still: 'castle.jpg', clip: 'castle.mp4', moving: 'castle.webp', aspect: '16 / 9', alt: 'A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors', yes: 'https://github.com/kinchahoy/speaker-for-the-creds/blob/main/LICENSE' },   // rendered by us from their scene, MIT (CREDITS.md)
   },
 ];
 

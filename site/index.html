@@ -52,6 +52,7 @@
         const SAY = {
           th: ['มีคนปั้นสิ่งนี้ให้คุณ', 'รอสักครู่ กำลังจัดฉากดินปั้น'], es: ['Alguien hizo esto para ti.', 'Un momento, lo estamos montando en plastilina.'], fr: ['Quelqu’un a fait ceci pour vous.', 'Un instant, la pâte à modeler se met en place.'],
           de: ['Das hat jemand für dich gemacht.', 'Einen Moment, die Knete wird aufgebaut.'], pt: ['Alguém fez isto para você.', 'Um momento, a massinha está sendo montada.'], ja: ['あなたへの贈りものです。', '少しお待ちください。粘土で準備しています。'], zh: ['有人为你做了这个。', '请稍等，黏土正在布置中。'],
+          ko: ['누군가 당신을 위해 만들었어요.', '잠시만 기다려 주세요. 점토로 꾸미고 있어요.'],
         };
         const lang = navigator.language.slice(0, 2); window.gift = SAY[lang] ?? ['Somebody made this for you.', 'One moment. It is being set up in clay.'];
         document.documentElement.classList.add('gift'); const [h, p] = [document.querySelector('.say h1'), document.querySelector('#what')]; [h.textContent, p.textContent] = window.gift; if (SAY[lang]) h.lang = p.lang = lang;
@@ -73,7 +74,7 @@
     <p class="sr" id="say" role="status"></p>
   </section>
 
-  <a class="under" href="#made"><span>Look what people made<span class="wide"> with it, free and open source</span></span><span class="peek" aria-hidden="true"><img src="https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg" alt=""><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt=""></span><span aria-hidden="true">↓</span></a>
+  <a class="under" href="#made"><span>Look what people made<span class="wide"> with it, free and open source</span></span><span class="peek" aria-hidden="true"><img src="made/media/clayhack.jpg" alt=""><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt=""></span><span aria-hidden="true">↓</span></a>
 
   <!-- Each one links to where it happened. Only what a visitor can open and check goes here. -->
   <ul class="seen" aria-label="Where claymation has been seen">
@@ -91,8 +92,8 @@
       <li><a href="https://x.com/dextune/status/2132249216969748982"><img src="https://pbs.twimg.com/amplify_video_thumb/2132033984507138048/img/07ze4ORrsMUcCVyj.jpg" alt="A clay island with palm trees, two people waving, longtail boats, a monkey, a food stall and a hot air balloon" loading="lazy"><p>A day in clay Krabi<small>by DEXTUNE, seen in a post</small></p></a></li>
       <li><a href="https://mattcruikshank.github.io/pelican-bicycle/"><img src="https://raw.githubusercontent.com/MattCruikshank/pelican-bicycle/main/pelican-bicycle-web.webp" alt="A clay pelican in a blue scarf rides a red bicycle along a seaside boardwalk, two fish in the basket" loading="lazy"><p>A pelican riding a bicycle<small>by Matt Cruikshank, from that one sentence</small></p></a></li>
       <li><a href="https://slop-drift.vercel.app"><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt="A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof" loading="lazy"><p>Doughnut Meadows, a circuit in the racing game Slop Drift<small>by Harshit Bisht</small></p></a></li>
-      <li><a href="https://github.com/kinchahoy/speaker-for-the-creds"><img src="made/media/castle.jpg" alt="A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors" loading="lazy"><p>A castle behind the moon<small>by Varun Rao</small></p></a></li>
-      <li><a href="https://github.com/ammelto/clayhack"><img src="https://raw.githubusercontent.com/ammelto/clayhack/main/docs/title.jpg" alt="ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters" loading="lazy" style="object-position: 50% 0%"><p>ClayHack, all of NetHack in clay<small>by Alex Melton</small></p></a></li>
+      <li><a href="https://github.com/kinchahoy/speaker-for-the-creds"><video src="made/media/castle.mp4" poster="made/media/castle.jpg" muted loop playsinline preload="none" aria-label="A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors"></video><p>A castle behind the moon<small>by Varun Rao</small></p></a></li>
+      <li><a href="https://github.com/ammelto/clayhack"><video src="made/media/clayhack.mp4" poster="made/media/clayhack.jpg" muted loop playsinline preload="none" aria-label="ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters"></video><p>ClayHack, all of NetHack in clay<small>by Alex Melton</small></p></a></li>
       <li><a href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer"><img src="https://raw.githubusercontent.com/cottongeeks/playground/main/claymation-programmer/out/programmer.webp" alt="A clay programmer with a beard and round glasses types at night and clicks the desk lamp on" loading="lazy"><p>A programmer, late at night<small>by Deepak Jois</small></p></a></li>
       <li><a href="made/"><span class="more">See them all</span><p>And 5 more<small>by Mark Pesce, DEXTUNE, and others</small></p></a></li>
     </ul>

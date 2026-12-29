@@ -72,6 +72,7 @@ const front = ROW.map((id) => PIECES.find((p) => p.id === id)), rest = pieces.fi
 const names = new Intl.ListFormat('en').format(rest.length > 3 ? [...rest.slice(0, 2).map((p) => p.by), 'others'] : rest.map((p) => p.by));
 const show = (s) => {
   const p = s.picture; if (!p) return onair(s);
+  if (p.clip) return `<video src="${p.clip.startsWith('https://') ? '' : 'made/media/'}${p.clip}" poster="${p.still.startsWith('https://') ? '' : 'made/media/'}${p.still}" muted loop playsinline preload="none" aria-label="${esc(p.alt)}"></video>`;      // draw.js plays it while it is on screen
   return `<img src="${p.still.startsWith('https://') ? '' : 'made/media/'}${p.still}" alt="${esc(p.alt)}" loading="lazy"${p.from ? ` style="object-position: ${p.from}"` : ''}>`;
 };
 const row = front.map((p) => `      <li><a href="${p.see}">${show(p)}<p>${esc(p.front ?? p.title)}<small>by ${esc(p.by)}${p.ask ? ', from that one sentence' : ''}${p.post ? ', seen in a post' : ''}${likesOf(p) ? ` · 👍 ${likesOf(p)}` : ''}</small></p></a></li>\n`
@@ -85,7 +86,7 @@ fs.writeFileSync(path.join(out, 'index.html'), page({
   title: 'Made by you: things people made with claymation',
   desc: 'Films, games, stickers and web pages that people made in clay with claymation, each with its maker and a link to the original.',
   image: `${site}gallery/social-preview.jpg`, url: `${site}made/`, here: 'made', css,
-  footer: `Each piece belongs to the person who made it, and most pictures here come straight from their own pages. Made something with claymation? We love showing it off, so it may turn up here with your name and a link back. Rather not, or want something changed? <a href="${repo}/issues/new">Tell us</a> and we'll take it down or put it right.`,
+  footer: `Each piece belongs to the person who made it, and most pictures here come straight from their own pages. <a href="${repo}/blob/main/site/made/CREDITS.md">The few copies</a> keep their makers' licences. Made something with claymation? We love showing it off, so it may turn up here with your name and a link back. Rather not, or want something changed? <a href="${repo}/issues/new">Tell us</a> and we'll take it down or put it right.`,
   body: `
   <header>
     <h1>Made by you</h1>

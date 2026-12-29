@@ -96,6 +96,15 @@ export function createClaySounds({ createContext = defaultContext, storage = def
       tone({ from: 280, to: 80, dur: 0.25, vol: 0.12 });
       return true;
     },
+    newBest() {
+      if (!playable()) return false;
+      // Wait for the splash (0.32 s) to finish before the little climb plays.
+      const notes = [392, 523.25, 659.25, 783.99];
+      notes.forEach((freq, i) => {
+        tone({ from: freq, to: freq, dur: 0.12, vol: 0.1, at: 0.36 + i * 0.09 });
+      });
+      return true;
+    },
     thud() {
       if (!playable()) return false;
       noise({ dur: 0.12, vol: 0.14, from: 600, to: 200 });

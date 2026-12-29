@@ -5,11 +5,11 @@
 //   logo(svgPathData, 0x5aa9e6, { size: 1.2 })               any SVG path (a logo, an icon, another script) as a slab
 //   textShape() and logoShape() give the distance functions instead of meshes, to blend into other pieces.
 //
-// Letters come from a small built-in stroke font (A to Z, 0 to 9 and common punctuation, lower case is drawn as
-// upper case). Each stroke is a centreline, so the same font gives a rolled coil or a flat slab. Any other letter,
-// such as Thai, an accented capital or Japanese, is traced in the browser from whatever font the machine shows it
-// in, so its details differ from one machine to the next. A brand mark or a hand-lettered word goes through an SVG
-// path and logo().
+// Letters come from a small built-in stroke font (A to Z, 0 to 9, common punctuation and $ € £ ¥, lower case is
+// drawn as upper case). Each stroke is a centreline, so the same font gives a rolled coil or a flat slab. Any other
+// letter, such as Thai, an accented capital or Japanese, is traced in the browser from whatever font the machine
+// shows it in, so its details differ from one machine to the next. A brand mark or a hand-lettered word goes through
+// an SVG path and logo().
 //
 // Everything stands upright in the xy plane, facing +z, with its base on y = 0, so it sits on the set floor.
 // Lay a word flat on the floor by turning it: group.rotation.x = -Math.PI / 2.
@@ -84,6 +84,10 @@ const GLYPHS = {
   '&': [0.72, [cat([0.72, 0], [0.12, 0.66], arc(0.28, 0.8, 0.2, 0.2, 220, -40), [0.06, 0.32], arc(0.3, 0.24, 0.26, 0.24, 160, 330), [0.66, 0.4])]],
   '#': [0.62, [[[0.18, 0], [0.26, 1]], [[0.42, 0], [0.5, 1]], [[0, 0.32], [0.62, 0.32]], [[0.02, 0.68], [0.64, 0.68]]]],
   '*': [0.46, [[[0.23, 0.98], [0.23, 0.5]], [[0.02, 0.86], [0.44, 0.62]], [[0.02, 0.62], [0.44, 0.86]]]],
+  '$': [0.64, [cat(arc(0.32, 0.68, 0.3, 0.2, 25, 270), arc(0.32, 0.28, 0.32, 0.2, 90, -155)), [[0.32, 1], [0.32, 0]]]],
+  '€': [0.8, [arc(0.5, 0.5, 0.4, 0.5, 42, 318), [[0, 0.63], [0.54, 0.63]], [[0, 0.37], [0.54, 0.37]]]],
+  '£': [0.6, [cat(arc(0.36, 0.74, 0.22, 0.26, 20, 180), [0.17, 0.3], [0, 0], [0.6, 0]), [[0, 0.46], [0.42, 0.46]]]],
+  '¥': [0.66, [[[0, 1], [0.33, 0.52], [0.66, 1]], [[0.33, 0.52], [0.33, 0]], [[0.04, 0.48], [0.62, 0.48]], [[0.04, 0.23], [0.62, 0.23]]]],
   '(': [0.18, [arc(0.5, 0.5, 0.5, 0.62, 145, 215)]],
   ')': [0.18, [arc(-0.32, 0.5, 0.5, 0.62, 35, -35)]],
 };

@@ -19,6 +19,7 @@ a { text-underline-offset: .2em; text-decoration-thickness: 2px; }
 #set { opacity: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
 #ink, .sketch { pointer-events: none; }
 .gift h1:lang(th) { line-height: 1.3; font-size: min(10vw, 7svh); }
+.gift h1:lang(ko), #shelfName:lang(ko) { word-break: keep-all; } #shelfName:lang(ko) { line-height: 1.1; } #shelfName:lang(th) { line-height: 1.3; }      /* Korean breaks between words, not inside one */
 .gift .sketch, .gift .bench, .gift .places, .gift #spell, .gift #lost, .gift #recast, .gift .more, .gift .star { display: none; }
 .live #set { opacity: 1; } #set.over { cursor: grab; } #set.over:active { cursor: grabbing; }
 .sketch { position: absolute; width: calc(var(--cat) * var(--unit)); height: calc(var(--cat) * var(--unit)); left: calc(var(--catx) - var(--cat) * .5 * var(--unit)); top: calc(var(--floor) - var(--cat) * .97 * var(--unit)); overflow: visible; }

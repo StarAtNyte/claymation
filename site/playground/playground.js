@@ -14,7 +14,7 @@ import {
 import { pack, unpack } from './link.js';
 
 const $ = (id) => document.getElementById(id);
-const EXAMPLES = ['bunny', 'starter', 'lily-pond', 'breakfast', 'balloon-hill', 'snail-log', 'clay-letters', 'doodle'];
+const EXAMPLES = ['ball', 'bunny', 'starter', 'lily-pond', 'breakfast', 'balloon-hill', 'snail-log', 'clay-letters', 'doodle'];
 const store = {
   get: (k, d = null) => { try { return localStorage.getItem('claymation.playground.' + k) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem('claymation.playground.' + k, v); } catch { /* private mode */ } },
@@ -272,7 +272,12 @@ function run() {
 // ---------------------------------------------------------------------------------------------------------------
 // Preview controls.
 
-function label() { $('play').textContent = playing ? '❚❚' : '▶'; $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
+function label() {
+  const does = playing ? 'Pause' : 'Play';
+  $('play').textContent = playing ? '❚❚' : '▶';
+  $('play').setAttribute('aria-label', does);
+  $('play').title = `${does} (Space)`;
+}
 $('play').onclick = () => {
   if (!stage) return;
   playing = !playing;

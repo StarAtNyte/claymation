@@ -115,3 +115,11 @@ test('neighbouring water rows drift opposite ways, so pads always slide past eac
     if (!a.bank && !b.bank) assert.notEqual(a.dir, b.dir);
   }
 });
+
+test('a rejected hop off the first bank leaves the game ready', () => {
+  const g = new Game();
+  assert.equal(g.input('down', 0), false);
+  assert.equal(g.state, 'ready');
+  assert.equal(g.input('up', 1), true);
+  assert.equal(g.state, 'playing');
+});

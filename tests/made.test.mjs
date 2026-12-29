@@ -25,7 +25,7 @@ test('a picture comes from its maker\'s own address, or is a copy they allow', (
   for (const { id, picture: p } of PIECES) {
     if (!p) continue;
     assert.ok(p.alt && p.aspect, `${id}: alt and aspect`);
-    for (const f of [p.still, p.clip].filter(Boolean)) {
+    for (const f of [p.still, p.clip, p.moving].filter(Boolean)) {
       if (f.startsWith('https://')) continue;
       assert.match(p.yes || '', /^https:\/\//, `${id}: a copy needs the address of the maker's yes`);
       allowed.add(f); assert.ok(fs.existsSync(path.join(dir, 'media', f)), `${id}: ${f}`);
@@ -113,6 +113,20 @@ test('the menu shows the star count when the site is published with one, and say
     const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'); fs.writeFileSync(page, html);
     for (const none of ['', 'null', undefined]) { assert.equal(stars(dir, none), 0); assert.equal(fs.readFileSync(page, 'utf8'), html); }
     assert.equal(stars(dir, '1156'), 1); assert.equal(fs.readFileSync(page, 'utf8').split('aria-label="1.1k stars"').length, 3, 'in the menu and in the card');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the README pictures say what was looked up, and claim nothing when nothing was', async () => {
+  const { facts } = await import('../site/proof/facts.mjs'), { proof } = await import('../site/proof/draw.mjs');
+  const look = (conclusion) => facts(async () => ({ workflow_runs: [{ conclusion: 'cancelled' }, { conclusion }] }), async () => ({ version: '1.5.0' }));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clay-proof-')), file = path.join(dir, 'f.json'), said = (name) => ['light', 'dark'].map((mode) => fs.readFileSync(path.join(dir, `${name}-${mode}.svg`), 'utf8').match(/<title>(.*)<\/title>/)[1]);
+  try {
+    for (const [conclusion, tests] of [['success', 'Tests are passing'], ['failure', 'Tests are failing'], ['cancelled', 'Tests']]) {
+      fs.writeFileSync(file, JSON.stringify(await look(conclusion))); proof(dir, file);
+      assert.deepEqual([said('tests'), said('npm')], [[tests, tests], ['Version 1.5.0 on npm', 'Version 1.5.0 on npm']]);
+    }
+    proof(dir, path.join(dir, 'missing.json')); assert.deepEqual([said('tests')[0], said('npm')[0]], ['Tests', 'On npm']);
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, 'npm-dark.svg'), 'utf8'), /NaN|undefined/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -58,6 +58,21 @@ test('letters sculpt to meshes with no holes that stand on the floor, one mesh p
   assert.equal(word.children[1].userData.char, 'I');
 });
 
+test('prices can be spelled: $ € £ ¥ are letters of the font, closed, on the floor and as tall as the rest', () => {
+  for (const style of ['coil', 'slab', 'puffy']) {
+    const s = textShape('$€£¥', { style, size: 0.6 });
+    assert.equal(s.letters.map((l) => l.char).join(''), '$€£¥');
+    for (const l of s.letters) {
+      const g = sculpt(l.f, l.bounds, { detail: 80, ao: 0 });
+      assert.equal(openEdges(g), 0, `${style} ${l.char} has no holes`);
+      const [lo, hi] = yRange(g);
+      assert.ok(Math.abs(lo) < 0.01, `${style} ${l.char} rests on y = 0 (lowest ${lo})`);
+      assert.ok(hi > 0.55 && hi < 0.8, `${style} ${l.char} is about the cap height tall (${hi})`);
+    }
+  }
+  assert.equal(text('$5', 0xd8453b, { size: 0.5 }).children.length, 2);
+});
+
 test('letters are laid out left to right, with spaces and lines', () => {
   const s = textShape('AB C\nD', { wobble: 0 });
   const x = Object.fromEntries(s.letters.map((l) => [l.char, l]));
