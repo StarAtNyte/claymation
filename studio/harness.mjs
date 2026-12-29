@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { EFFORT, brief as words } from './brief.js';
 
 const found = (bin) => (process.env.PATH ?? '').split(path.delimiter).some((d) => { try { fs.accessSync(path.join(d, bin), fs.constants.X_OK); return true; } catch { return false; } });
 // Started from inside a Claude Code session, a new one would take itself for part of that session.
@@ -31,9 +32,6 @@ function doing({ command = '', file = '', about = '' }) {
   return step(about || (file ? `Opening ${path.basename(file)}` : command ? 'Running a command' : 'Working'));
 }
 const plain = (c) => (typeof c === 'string' ? c : (c ?? []).map((x) => x.text ?? '').join(' ')).trim();
-
-// How long it may think. Shapes come from measuring, so more thought buys less here than another look does.
-const EFFORT = { quick: 'low', balanced: 'medium', careful: 'high' };
 
 export const HARNESSES = {
   claude: {
@@ -80,41 +78,17 @@ let known;
 export const available = () => (known ??= Object.entries(HARNESSES).map(([id, h]) => ({ id, name: h.name, installed: found(h.bin), models: h.models() })));
 export const version = (id) => spawnSync(HARNESSES[id].bin, ['--version'], { encoding: 'utf8', timeout: 8000 }).stdout?.trim();
 
-// What the agent is asked. The first time it gets the whole brief; after that it is the same conversation.
-export function brief({ prompt, images, skill, render, again, care = 'balanced', drawn }) {
-  const match = path.join(path.dirname(render), 'match.mjs');
-  const quick = care === 'quick', looks = `${{ quick: 'Be quick: at most two rounds of looking and fixing the biggest fault.', balanced: 'Look, then fix everything you saw in one go, for up to four rounds. Stop as soon as it is right: small things that nobody would notice are not worth a round.', careful: 'Look, fix what is wrong and look again, for up to eight rounds. After the whole is right, go over the parts one at a time.' }[care]} Every round costs the user time and money, so in each one make all the edits together and run the checks you need side by side, in one message.`;
-  const seen = images.length ? `
-Pictures from the user, in this folder: ${images.join(', ')}. Open and look at each one first.${drawn ? ` ${drawn} is what they drew in the studio. Its shapes, sizes, places and colours are what they want: make that thing properly in 3D, and read a wobbly line as the smooth one they meant.` : ''}
-Make what is in the picture and match its shapes. Work from measurements, not from a feeling for it:
-- node ${match} plan ${images.at(-1)}   writes plan.png: the picture on a numbered grid in scene units. In a photo it needs --box left,top,right,bottom for the subject. If the subject is small or has fine parts, crop nothing: use --zoom below.
-- Open plan.png and write a list at the top of scene.js: every part you can see, with its middle, width and height in those units, its tilt, its colour, and which part is in front of which. Count things: fingers, toes, spots, petals. Then model at those numbers, with the subject standing on y = 0 and x = 0 where the grid says.
-- node ${match} check scene.js --at 0 --only <group names>   renders the clay on the same grid and writes match.png: picture, clay, and the clay's outline over the picture. Open it. It also says where clay is missing or too much. Correct by the distance that you read from the grid.${!quick ? `
-- Aim for outlines that agree over 90% on a plain background. Then --zoom x0,y0,x1,y1 on the face, then on the hands and each marking, and fix what differs in place, size, tilt or number.` : ''}
-- The pose at t = 0 is the one in the picture, seen from the front (z toward the camera). The motion starts and ends there and stays small enough to keep the likeness.
-- Add nothing that is not in the picture or the request: a plain ground and backdrop, no extra props.
-For people and characters keep to what the skill says under "When the user gives a picture".
-` : '';
-  const acts = `- Animations: the scene's own loop is one. When the user asks for another animation (a wave, a jump, a dance), keep the loop and every animation that is there, and add it under a short lowercase name: its length in meta, meta.actions = { jump: 2 }, and how it goes in what build() returns, actions: { jump(t) { ... } }. Everything stands as at t = 0 of the loop before each frame of it, so set only what moves, and end where it began. Give joints groups with their origin at the joint, so arms, legs and head can turn. Animate as clay: anticipate, overshoot, settle, squash about the feet. Look at two or three moments of it before you finish: for that only, let update(t) call it, then put update back. If they ask to change the loop itself, change the loop.`;
-  const form = `- ${images.length ? 'Then check' : 'Before you model, list the real parts of each thing with their sizes against each other (a head is so many eyes wide, a leg so long), and what makes its outline unmistakable. Model those, not a general blob. Check'} the form all round with: node ${match} turn scene.js --only <group names>   and open turn.png. Nothing may be flat, float, or stick through.
-- Shapes: blend a part from several primitives where its outline changes, taper limbs, and give small parts a detail of 100 to 200 so that edges stay crisp. Keep lumps at 0.3 to 0.5 and dents low on faces and small parts, or they lose their shape.
-- Change files with your edit tool. Shell commands other than the ones given here are refused.
-${acts}`;
-  if (again) return `The user looked at the clay and says:\n\n${prompt}\n${seen}\nChange scene.js in this folder to match and leave everything they did not mention as it is.\n${form}\n${looks} Then say in one or two plain sentences what you changed.\n`;
-  return `Make a clay scene for somebody who is watching in the claymation studio. They asked for:\n\n${prompt || 'Make what is in the picture.'}\n${seen}
-Read ${path.join(skill, 'SKILL.md')} and references/shapes.md beside it first, both at once. They and this message have all you need: don't read the kit's or the scripts' source, unless a call fails and you can't tell why. Work only in the current folder.
-
-- Write the scene to scene.js here, as one self-contained module with no imports. Write a first complete version early: the user sees every version that you save.
-- It is a loop of 3 to 6 seconds, meta.size [1280, 960], and build() returns resize as well as update. Leave air round the subject: it fills about three quarters of the height.
-- The user can pick things up and throw them about. Give each character and each loose thing one THREE.Group of its own, with a name, added straight to the scene. Name the ground, the walls and anything that must stay put "ground" or "set-...".
-${form}
-- Take a still of the finished framing with: node ${render} scene.js --still 1 --fast --out look
-  Then open look.png. No video and no other files: the studio makes those.
-- ${looks}
-- Don't ask questions: nobody can answer until you are done.
-
-When it is good, say in one or two plain sentences what you made.
-`;
+// What the agent is asked, with the commands it has here.
+export function brief({ skill, render, ...ask }) {
+  const match = `node ${path.join(path.dirname(render), 'match.mjs')}`;
+  return words({ ...ask, how: {
+    where: 'in this folder', pictures: 'Open and look at each one first.', last: 'If the subject is small or has fine parts, crop nothing: use --zoom below.',
+    plan: (f) => `${match} plan ${f}   writes plan.png: the picture on a numbered grid in scene units. In a photo it needs --box left,top,right,bottom for the subject.`, list: 'Open plan.png and write a list',
+    check: `${match} check scene.js --at 0 --only <group names>   renders the clay on the same grid and writes match.png: picture, clay, and the clay's outline over the picture. Open it.`, zoom: '--zoom x0,y0,x1,y1',
+    turn: `${match} turn scene.js --only <group names>   and open turn.png`, edit: 'Change files with your edit tool. Shell commands other than the ones given here are refused.',
+    read: `Read ${path.join(skill, 'SKILL.md')} and references/shapes.md beside it first, both at once. They and this message have all you need: don't read the kit's or the scripts' source, unless a call fails and you can't tell why. Work only in the current folder.`,
+    write: 'Write the scene to scene.js here', look: `node ${render} scene.js --still 1 --fast --out look\n  Then open look.png. No video and no other files: the studio makes those.`,
+  } });
 }
 
 // Said when a paused turn goes on.

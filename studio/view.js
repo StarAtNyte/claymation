@@ -5,9 +5,11 @@ import { mountStage } from '../stage/stage.js';
 import { performer } from './actions.js';
 
 const canvas = document.querySelector('#clay'), tell = (m) => parent.postMessage({ clay: true, ...m }, '*');
-const src = new URLSearchParams(location.search).get('scene'), { min, max } = Math;
+const { min, max } = Math; let src = new URLSearchParams(location.search).get('scene');
 addEventListener('error', (e) => tell({ kind: 'broken', text: e.message })); addEventListener('unhandledrejection', (e) => tell({ kind: 'broken', text: e.reason?.message ?? String(e.reason) }));
 
+// On the hosted page a scene is kept in the browser and not on a server, so the page hands it over as text.
+if (!src) src = await new Promise((ok) => { addEventListener('message', function take(e) { if (e.source !== parent || e.data?.do !== 'scene') return; removeEventListener('message', take); ok(URL.createObjectURL(new Blob([e.data.code], { type: 'text/javascript' }))); }); tell({ kind: 'waiting' }); });
 const mod = await import(src), stage = await mountStage({ scene: mod, canvas, keys: false, params: new URLSearchParams('orbit') });
 const { scene, camera, controls, set, live } = stage, home = { p: camera.position.clone(), t: controls.target.clone() };
 // Some air round the piece, as the buttons lie over the edges of the canvas.

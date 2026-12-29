@@ -15,6 +15,7 @@
 - Give your agent a picture, such as a photo of your cat, and the skill now says how to make a clay one like it.
 - `match.mjs`: measures a picture on a grid in scene units and checks the clay against it, outline over outline, so that shapes come out right by numbers.
 - The studio, on your own machine: `npm run studio`. Draw on the table, or type what you want, with a picture if you have one. Claude Code or Codex makes it with the model you pick, and the clay lands on the canvas to be picked up, thrown about and changed by asking. Pieces can learn more animations, and download as MP4, GIF, see-through WebP and PNG, or GLB with every animation in it.
+- The studio as a website: `npm run studio:web`, or a fork on Vercel. Visitors use their own Claude or OpenAI API key and pick the model, and everything else happens in their browser.
 - `kit.critter()` can sit, and takes colours for the eyes (`iris`), the stripes (`stripe`) and the hollow of the ears (`ear`).
 
 ### Changed

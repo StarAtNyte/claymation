@@ -1,7 +1,11 @@
 // The desk beside the drawing table: what you ask for, who makes it, and the clay that comes back.
 const $ = (s) => document.querySelector(s), make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const kept = (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
-const api = async (where, data) => { const r = await fetch(`/api/${where}`, data && { method: 'POST', headers: { 'content-type': 'application/json', 'x-studio': '1' }, body: JSON.stringify(data) }).catch(() => { throw new Error('The studio has stopped. Start it again with npm run studio.'); }), v = await r.json(); if (!r.ok) throw new Error(v.error); return v; };
+// The hosted page has no server: the same requests are answered in the browser (web/backend.js).
+const hosted = 'hosted' in document.documentElement.dataset ? await import('./web/backend.js') : null;
+const api = hosted?.api ?? (async (where, data) => { const r = await fetch(`/api/${where}`, data && { method: 'POST', headers: { 'content-type': 'application/json', 'x-studio': '1' }, body: JSON.stringify(data) }).catch(() => { throw new Error('The studio has stopped. Start it again with npm run studio.'); }), v = await r.json(); if (!r.ok) throw new Error(v.error); return v; });
+const listen = hosted?.listen ?? ((id, hear) => { const s = new EventSource(`/api/works/${id}/events`); s.onmessage = ({ data }) => hear(JSON.parse(data)); return s; });
+const fileOf = (w, f) => (hosted ? w.urls[f] : `/work/${w.id}/${f}`);
 const keepIn = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 let live = '', logs = kept('logs') === '1', skew = 0, piece = null, events = null, pics = [], makers = [], shown = '', frame = null, withDrawing = false;
 
@@ -18,12 +22,13 @@ const wait = (text) => { $('#wait').hidden = !text; if (text) $('#waitSay').text
 // A new version is built out of sight and takes the old one's place once it stands. One that does not build is left out.
 function play(w) {
   const key = `${w.id}/${w.scene}`; if (!w.scene || key === shown) return; shown = key; $('#frame .next')?.remove();
-  const next = make('iframe', { className: 'next', title: 'The clay scene', src: `/studio/view.html?scene=${encodeURIComponent(`/work/${w.id}/scene.js?v=${w.scene}`)}` }); next.setAttribute('sandbox', 'allow-scripts'); $('#frame').append(next); next.dataset.key = key;
+  const next = make('iframe', { className: 'next', title: 'The clay scene', src: hosted ? '/studio/view.html' : `/studio/view.html?scene=${encodeURIComponent(`/work/${w.id}/scene.js?v=${w.scene}`)}` }); next.code = w.code; next.setAttribute('sandbox', 'allow-scripts'); $('#frame').append(next); next.dataset.key = key;
 }
 const strike = () => { $('#frame').replaceChildren(); frame = null; shown = ''; $('#tools').hidden = $('#tip').hidden = true; act = ''; pop(''); };
 const nameTools = (on) => { $('#pause').textContent = on ? 'Hold still' : 'Move again'; };
 addEventListener('message', ({ source, data }) => {
   const from = [...$('#frame').children].find((f) => f.contentWindow === source); if (!from || !data?.clay) return;
+  if (data.kind === 'waiting' && from.code) from.contentWindow.postMessage({ do: 'scene', code: from.code }, '*');
   if (data.kind === 'ready') { for (const f of [...$('#frame').children]) if (f !== from) f.remove(); from.classList.remove('next'); frame = from; wait(''); nameTools(true); $('#tools').hidden = false; offerActs(data.actions ?? []); $('#tip').hidden = Boolean(kept('played')); }
   if (data.kind === 'broken' && from !== frame) { from.remove(); if (!frame && !piece?.busy) wait('This version did not come out. Tell it what you see.'); }
   if (data.kind === 'touched') { keepIn('played', '1'); $('#tip').hidden = true; }
@@ -34,7 +39,7 @@ $('#pause').onclick = () => frame?.contentWindow.postMessage({ do: 'pause' }, '*
 for (const b of document.querySelectorAll('[data-zoom]')) b.onclick = () => frame?.contentWindow.postMessage({ do: 'zoom', by: Number(b.dataset.zoom) }, '*');
 // ---- animations: play one, or ask for another
 const title = (s) => (s[0].toUpperCase() + s.slice(1)).replace(/([a-z])([A-Z])|[-_]/g, (m, a, b) => (a ? `${a} ${b.toLowerCase()}` : ' '));
-const pop = (id) => { if (piece) Object.assign($('#code-file'), { href: `/work/${piece.id}/scene.js`, download: 'scene.js' }); for (const [b, p] of [['#move', '#moves'], ['#save', '#saves']]) { const show = p === id && $(p).hidden; $(p).hidden = !show; $(b).setAttribute('aria-expanded', String(show)); } };
+const pop = (id) => { if (piece) Object.assign($('#code-file'), { href: fileOf(piece, 'scene.js') ?? '', download: 'scene.js' }); for (const [b, p] of [['#move', '#moves'], ['#save', '#saves']]) { const show = p === id && $(p).hidden; $(p).hidden = !show; $(b).setAttribute('aria-expanded', String(show)); } };
 $('#move').onclick = () => pop('#moves'); $('#save').onclick = () => pop('#saves');
 addEventListener('keydown', (e) => { if (e.key === 'Escape') pop(''); });
 const MOVES = { Wave: 'waves hello', Jump: 'crouches, jumps and lands with a squash', Dance: 'dances on the spot', Walk: 'walks on the spot', Spin: 'spins round once', Sleep: 'falls asleep and breathes slowly' };
@@ -57,7 +62,7 @@ function talk() {
   $('#prompt').placeholder = piece ? 'Make it ginger, and give it a hat' : 'A fat orange cat asleep on a stack of books';
   for (const t of piece?.turns ?? []) {
     box.append(make('p', { className: 'asked', textContent: t.prompt || 'Make what is in the picture.' }));
-    if (t.images?.length) box.append(make('p', {}, ...t.images.map((f) => make('img', { src: `/work/${piece.id}/${f}`, alt: 'The picture you gave' }))));
+    if (t.images?.length) box.append(make('p', {}, ...t.images.map((f) => make('img', { src: fileOf(piece, f), alt: 'The picture you gave' }))));
     const steps = t.log.filter((l) => l.kind === 'step'), says = t.log.filter((l) => l.kind === 'say');
     if (t.state === 'working' || t.state === 'paused') {
       if (says.length) box.append(make('p', { textContent: says.at(-1).text }));
@@ -66,7 +71,7 @@ function talk() {
     else {
       if (t.state === 'done' && says.length) box.append(make('p', { textContent: says.at(-1).text }));
       if (t.state === 'failed') box.append(make('p', { className: 'wrong', textContent: t.error })); if (t.state === 'stopped') box.append(make('p', { textContent: 'Stopped.' }));
-      box.append(make('p', { className: 'by', textContent: `${[maker(t.harness)?.name ?? t.harness, modelName(t)].filter(Boolean).join(' ')}${t.took ? `, ${took(t.took)}` : ''}` }));
+      box.append(make('p', { className: 'by', textContent: `${[maker(t.harness)?.name ?? t.harness, modelName(t)].filter(Boolean).join(' ')}${t.took ? `, ${took(t.took)}` : ''}${t.tokens ? `, ${t.cost ? `about $${t.cost.toFixed(2)}` : `${Math.round((t.tokens.fresh + t.tokens.cached + t.tokens.out) / 1000)}k tokens`}` : ''}` }));
     }
     box.append(...logOf(t));
   }
@@ -74,7 +79,7 @@ function talk() {
 }
 async function shelf() {
   const list = await api('works').catch(() => []); if (piece) return; const box = $('#talk');
-  if (!list.length) return box.replaceChildren(make('p', { textContent: 'Say what you want, or add a picture of it: your cat, your car, a drawing. Claude or Codex sculpts it, and it lands on the canvas for you to play with.' }));
+  if (!list.length) return box.replaceChildren(make('p', { textContent: `Say what you want, or add a picture of it: your cat, your car, a drawing. ${hosted ? 'Claude or OpenAI' : 'Claude or Codex'} sculpts it, and it lands on the canvas for you to play with.${hosted ? ' It uses your own API key, and what you make stays in this browser.' : ''}` }));
   box.replaceChildren(make('ul', { className: 'shelfs' }, ...list.map((w) => make('li', {}, make('button', { type: 'button', onclick: () => open(w) }, w.title, make('small', { textContent: w.busy ? 'Being made now' : new Date(w.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }))))));
 }
 // The same step over and over is one line, and a path is its last part: the whole of it is in the tooltip.
@@ -98,11 +103,10 @@ $('#hold').onclick = () => order(piece?.busy ? 'pause' : 'continue'); $('#stop')
 function open(w) {
   events?.close(); if (piece?.id !== w.id) strike(); piece = w; live = ''; skew = (w.now ?? Date.now()) - Date.now(); $('#tabClay').disabled = false; tab('clay'); if (!frame) wait(w.scene ? 'Setting it up' : w.busy ? 'Rolling the clay' : 'Nothing was made here yet'); play(w); talk(); location.hash === '' || window.history.replaceState(null, '', location.pathname);
   if (!w.busy) return;
-  events = new EventSource(`/api/works/${w.id}/events`);
-  events.onmessage = ({ data }) => {
-    const m = JSON.parse(data); if (m.kind === 'now' || m.kind === 'over') piece = m.work; else if (m.kind === 'scene') piece.scene = m.scene; else if (m.kind === 'live') live = m.text; else { live = ''; piece.turns.at(-1).log.push(m); }
+  events = listen(w.id, (m) => {
+    if (m.kind === 'now' || m.kind === 'over') piece = m.work; else if (m.kind === 'scene') Object.assign(piece, m, { kind: undefined }); else if (m.kind === 'live') live = m.text; else { live = ''; piece.turns.at(-1).log.push(m); }
     if (m.kind === 'over') { events.close(); if (!frame && !$('#frame .next')) wait(piece.scene ? 'This version did not come out. Tell it what you see.' : 'Nothing was made this time'); } play(piece); talk();
-  };
+  });
 }
 $('#fresh').onclick = () => { events?.close(); piece = null; strike(); $('#tabClay').disabled = true; tab(paper); offer(); talk(); $('#prompt').focus(); };
 
@@ -131,7 +135,8 @@ $('#mine').onclick = () => useDrawing(!withDrawing); setInterval(() => { offer()
 
 // ---- who makes it
 function models() { const id = $('#harness').value, list = maker(id)?.models ?? []; $('#model').replaceChildren(new Option('Default', ''), ...list.map((m) => new Option(m.name, m.id))); $('#model').value = kept(`model-${id}`); if ($('#model').selectedIndex < 0) $('#model').value = ''; }
-$('#harness').onchange = () => { keepIn('harness', $('#harness').value); models(); }; $('#model').onchange = () => keepIn(`model-${$('#harness').value}`, $('#model').value);
+$('#harness').onchange = () => { keepIn('harness', $('#harness').value); models(); hosted?.showKey(); }; $('#model').onchange = () => keepIn(`model-${$('#harness').value}`, $('#model').value);
+hosted?.keys($, { changed: async () => { makers = await api('harnesses'); models(); }, who: () => $('#harness').value });
 if (kept('care')) $('#care').value = kept('care'); $('#care').onchange = () => keepIn('care', $('#care').value);
 $('#prompt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$('#make').hidden) $('#ask').requestSubmit(); } };
 let asking = false;
@@ -144,7 +149,7 @@ $('#ask').onsubmit = async (e) => {
 tab('sketch'); offer(); useDrawing(drawn());
 makers = await api('harnesses').catch((e) => { $('#problem').textContent = e.message; return []; });
 $('#harness').replaceChildren(...makers.map((m) => Object.assign(new Option(m.installed ? m.name : `${m.name} (not installed)`, m.id), { disabled: !m.installed })));
-$('#harness').value = makers.find((m) => m.installed && m.id === kept('harness'))?.id ?? makers.find((m) => m.installed)?.id ?? ''; models();
+$('#harness').value = makers.find((m) => m.installed && m.id === kept('harness'))?.id ?? makers.find((m) => m.installed)?.id ?? ''; models(); hosted?.showKey();
 if (makers.length && !makers.some((m) => m.installed)) { $('#problem').textContent = 'Install Claude Code or Codex to make things here. Drawing works without them.'; $('#make').disabled = true; }
 const busy = (await api('works').catch(() => [])).find((w) => w.busy); if (busy) open(busy); else talk();
 window.studio = { get piece() { return piece; }, get frame() { return frame; } };

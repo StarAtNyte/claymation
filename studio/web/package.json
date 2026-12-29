@@ -1,0 +1,13 @@
+{
+  "name": "clay-studio-web",
+  "private": true,
+  "description": "What the hosted studio needs: the two API clients, and what packs its files in the browser.",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "gifenc": "1.0.3",
+    "openai": "7.82.1"
+  }
+}

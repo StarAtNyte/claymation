@@ -51,6 +51,8 @@ npm run studio     # then open http://localhost:5178
 
 It runs the `claude` or `codex` command you already have, signed in as you, so what it makes counts towards your own plan. The page answers only to your own computer. A scene is code that the agent writes and runs there to look at its work, as it would in your terminal. Pieces are kept in `out/studio/`.
 
+The studio also runs as a website, with nothing to install: each visitor brings their own Claude or OpenAI API key, and picks a model. `npm run studio:web` opens that version on your machine, and `vercel.json` has what Vercel needs to host it from a fork. There is no server behind it. The key goes from the page straight to Anthropic or OpenAI, and is kept for the tab only, or in the browser if the visitor asks for that. Scenes run in a sandboxed frame that cannot see the key, and pieces stay in the visitor's browser.
+
 ## Four scenes that ship with it
 
 | | |

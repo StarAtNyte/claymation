@@ -27,6 +27,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Install the renderer (three, headless-gl, pngjs)
         run: npm run setup
+      - name: Install what the hosted studio is built with
+        run: npm install --prefix studio/web --no-audit --no-fund
       - name: Install the type checker
         run: npm install --omit=optional --legacy-peer-deps --no-audit --no-fund
       - name: Test
