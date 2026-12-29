@@ -102,12 +102,24 @@ async function order(what) {
 $('#hold').onclick = () => order(piece?.busy ? 'pause' : 'continue'); $('#stop').onclick = () => order('stop');
 function open(w) {
   events?.close(); if (piece?.id !== w.id) strike(); piece = w; live = ''; skew = (w.now ?? Date.now()) - Date.now(); $('#tabClay').disabled = false; tab('clay'); if (!frame) wait(w.scene ? 'Setting it up' : w.busy ? 'Rolling the clay' : 'Nothing was made here yet'); play(w); talk(); location.hash === '' || window.history.replaceState(null, '', location.pathname);
-  if (!w.busy) return;
-  events = listen(w.id, (m) => {
+  if (w.busy) follow(w);
+}
+let heard = 0;
+function follow(w) {
+  events?.close(); heard = Date.now(); events = listen(w.id, (m) => {
+    heard = Date.now(); if (m.kind === 'ping') return;
     if (m.kind === 'now' || m.kind === 'over') piece = m.work; else if (m.kind === 'scene') Object.assign(piece, m, { kind: undefined }); else if (m.kind === 'live') { live = m.text; const at = $('#talk .doing'); if (at) { at.textContent = live; return; } } else { live = ''; piece.turns.at(-1).log.push(m); }
     if (m.kind === 'over') { events.close(); if (!frame && !$('#frame .next')) wait(piece.scene ? 'This version did not come out. Tell it what you see.' : 'Nothing was made this time'); } play(piece); talk();
   });
 }
+// The studio says something every few seconds. When it goes quiet the line is dead, and the page asks how things stand
+// and listens anew: without this it would say Thinking for ever, long after the clay was done.
+const QUIET = window.clayQuiet?.page ?? 25000;
+if (!hosted) setInterval(async () => {
+  if (!piece?.busy || Date.now() - heard < QUIET) return; heard = Date.now(); const { id } = piece;
+  try { const w = await api(`works/${id}`); if (piece?.id !== id) return; piece = w; skew = (w.now ?? Date.now()) - Date.now(); live = ''; if (w.busy) follow(w); else events?.close(); play(w); }
+  catch (e) { live = e.message; } talk();
+}, Math.min(5000, QUIET));
 $('#fresh').onclick = () => { events?.close(); piece = null; strike(); $('#tabClay').disabled = true; tab(paper); offer(); talk(); $('#prompt').focus(); };
 
 // ---- pictures: chosen, dropped or pasted. Made small first, as an agent sees no more in a big one.

@@ -124,3 +124,12 @@ test('in the page: drawing still works, a prompt lands on the canvas, and the cl
   await t.click('#hold'); assert.ok((await t.until(`document.querySelector('#hold').textContent === 'Continue' && !document.querySelector('#hold').disabled`, 5000)) >= 0, 'paused'); await t.click('#stop'); assert.ok((await t.until(`document.querySelector('#run').hidden && !document.querySelector('#make').hidden`, 5000)) >= 0, 'stopped');
   assert.equal(await t.js(`(() => { try { return document.querySelector('#frame iframe').contentDocument; } catch { return null; } })()`), null, 'the scene cannot reach the page'); assert.deepEqual(t.logs, []); await t.close();
 });
+
+test('a page that lost its line to the studio catches up by itself', { skip: findChrome() ? false : 'no Chrome here (set CHROME to its path)', timeout: 90000 }, async () => {
+  browser ??= await launch(); const t = await browser.open(); await t.size(1280, 800);
+  // A line that is open and says nothing more, as after a sleep or a dropped connection.
+  await t.go(at, { init: `window.clayQuiet = { page: 1500 }; window.EventSource = class { close() {} };` }); assert.ok((await t.until('!!window.studio')) >= 0);
+  await t.js(`document.querySelector('#prompt').value = 'slow'; document.querySelector('#ask').requestSubmit()`); assert.ok((await t.until(`document.querySelector('.log')?.textContent.includes('Having a look')`, 8000)) >= 0, 'the log comes all the same');
+  const { options, end, on } = turns.at(-1); fs.writeFileSync(path.join(options.cwd, 'scene.js'), scene('0xdb3f28')); on({ kind: 'say', text: 'A slow ball.' }); end({ kind: 'end' });
+  assert.ok((await t.until(`document.querySelector('#run').hidden && !document.querySelector('#talk .now') && /A slow ball/.test(document.querySelector('#talk').textContent)`, 8000)) >= 0, 'and it sees the end'); await t.close();
+});

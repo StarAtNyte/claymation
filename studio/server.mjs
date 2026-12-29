@@ -128,9 +128,9 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
     if (act === 'continue' && post) return json(r, goOn(w));
     if (act === 'events') {
       const job = jobs.get(id); r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
-      const send = (m) => { r.write(`data: ${JSON.stringify(m)}\n\n`); if (m.kind === 'over') r.end(); };
+      const send = (m) => { if (r.writableEnded) return; r.write(`data: ${JSON.stringify(m)}\n\n`); if (m.kind === 'over') r.end(); };
       if (!job) return send({ kind: 'over', work: view(w) });
-      send({ kind: 'now', work: view(w) }); if (job.live) send(job.live); job.heard.add(send); q.on('close', () => job.heard.delete(send)); return;
+      send({ kind: 'now', work: view(w) }); if (job.live) send(job.live); job.heard.add(send); const beat = setInterval(() => send({ kind: 'ping' }), 8000); r.on('close', () => { clearInterval(beat); job.heard.delete(send); }); return;
     }
     if (act === 'export' && post) {
       const { as, act: move = '' } = await body(q); if (as !== 'zip' && !Object.hasOwn(EXPORTS, as)) throw bad('Not a kind of file it makes.'); if (!stamp(id)) throw bad('There is no clay yet.');
