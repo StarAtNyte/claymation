@@ -225,8 +225,8 @@ function raise(all) {
   // A mark in the colour of the clay it is on would not show, so it is pressed on in black, or bone on black.
   for (const l of lines) { const on = !l.limb && lines.find((o) => o !== l && o.color === l.color && holds(o, l)); if (on) l.color = contrast(on.color); }
   const [x0, y0, x1] = spanOf(body.points), o = [(x0 + x1) / 2, y0], order = [body, ...lines.filter((l) => l !== body).sort((a, b) => lines.indexOf(a) - lines.indexOf(b))];
-  const drawnAs = all.map((l) => ({ ...l })), seed = anySeed(), ops = order.map((l) => asDrawn(l === body ? l.points : l.points.map(([x, y]) => [x - o[0], y - o[1]]), l.color, l.width));
-  rising.push({ lines: all, ops, d: kit.doodle([], { seed, eyes: faces }), i: 0, done() { stand(birth(ops, { seed, lines: all, made: this.d, face: faces }), drawnAs); } }); if (calm.matches) sculptOn();
+  const drawnAs = all.map((l) => ({ ...l })), seed = anySeed(), face = faces, ops = order.map((l) => asDrawn(l === body ? l.points : l.points.map(([x, y]) => [x - o[0], y - o[1]]), l.color, l.width));
+  rising.push({ lines: all, ops, d: kit.doodle([], { seed, eyes: face }), i: 0, done() { stand(birth(ops, { seed, lines: all, made: this.d, face }), drawnAs); } }); if (calm.matches) sculptOn();
 }
 function stand(made, drawnAs) {
   if (!made.script) makeRoom(made, extent(made)); picked = false; history.push({ b: made, made: true }); for (let i = 1; i < made.ops.length; i++) history.push({ b: made }); made.fresh = !calm.matches && drawnAs; made.born = [made.d.origin[0], made.low]; pace = max(800, pace * 0.8); plop(); store();
@@ -451,10 +451,7 @@ if (thickIn) {
 }
 if (facesIn) {
   faces = facesIn.checked = kept('faces') !== 'off';
-  facesIn.onchange = () => {                         // everybody on the table changes with it, so what it does is seen at once
-    faces = facesIn.checked; keepIn('faces', faces ? 'on' : 'off'); sculptOn(); for (const b of beings) { b.face = faces; b.d.wearFace(faces); }
-    if (beings.length) store(); note(faces ? 'What you draw gets a face.' : 'What you draw stays as you drew it.'); refresh();
-  };
+  facesIn.onchange = () => { faces = facesIn.checked; keepIn('faces', faces ? 'on' : 'off'); note(faces ? 'What you draw next gets a face.' : 'What you draw next gets no face.'); };      // whoever is on the table already stays as they are
 }
 const soundButton = $('#sound'), nameSound = () => { soundButton.textContent = soundOn() ? 'Mute' : 'Unmute'; };
 soundButton.onclick = () => { setSound(!soundOn()); nameSound(); }; nameSound();

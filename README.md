@@ -27,7 +27,7 @@ Then it's yours to play with. Pick it up, throw it, and ask for animations, such
 
 ## Or draw it yourself
 
-On **Instant clay**, the first tab, anything you draw comes alive in clay right away, with no key and no waiting. Pick how thick your lines are, and turn off **Add faces** to keep things as you drew them.
+On **Instant clay**, the first tab, anything you draw comes alive in clay right away, with no key and no waiting. Pick how thick your lines are, and turn off **Add faces** when what you draw next should not get one.
 
 For something more careful, go to **Sketch**. Draw it with brushes, fill and shapes, say what it should be, and press **Make it in clay**:
 
