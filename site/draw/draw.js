@@ -497,7 +497,7 @@ const cat = () => { const wide = canvas.clientWidth > canvas.clientHeight, x = w
 size(); choose(color, true);
 const [drawnBy, place, words] = location.hash.slice(1).split('.'), shared = decode(drawnBy), given = shared && place && { place, words: decodeURIComponent(words ?? '') };
 if (shared) { shared.forEach((w) => birth(w.ops, { seed: w.seed, quick: true })); fit(); begin(); store(); for (const b of beings) b.life.play('wave'); if (sessionStorage.getItem('mine') !== location.hash) note('Somebody made this for you. Draw one back.'); }
-else Promise.race([$('#sketch path').getAnimations?.()[0]?.finished, new Promise((r) => setTimeout(r, 1600))]).then(() => { if ($('#sketch') && !recipe().some((w) => w.seed === 46)) { birth([{ stroke: simplify(cat(), 0.004), color: 'tomato' }], { seed: 46 }).guest = true; $('#keep').disabled = false; if (!chosen) choose('sky', true); } });
+else if ($('#sketch')) Promise.race([$('#sketch path').getAnimations?.()[0]?.finished, new Promise((r) => setTimeout(r, 1600))]).then(() => { if ($('#sketch') && !recipe().some((w) => w.seed === 46)) { birth([{ stroke: simplify(cat(), 0.004), color: 'tomato' }], { seed: 46 }).guest = true; $('#keep').disabled = false; if (!chosen) choose('sky', true); } });
 layPalette(); doc.classList.add('live'); sessionStorage.removeItem('again'); tell(); if (calm.matches) { for (const b of beings) b.life.step(); refresh(); }
 addEventListener('hashchange', () => { sculptOn(); const w = decode(location.hash.slice(1).split('.')[0]); if (w) { [...beings].forEach(leave); w.forEach((q) => birth(q.ops, { seed: q.seed, quick: true })); refresh(); } });
 

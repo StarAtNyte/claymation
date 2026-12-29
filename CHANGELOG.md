@@ -12,6 +12,10 @@
 - Double click the playground's divider to put it back in the middle. By VSK-18 (#83).
 - The docs list everything a creature can do, by devkappiushon (#73), and show the kit in Vue, by AbdulJAbbarMahar (#76).
 - Clay creatures can nod, and do it on their own now and then. By flaviomartil (#91).
+- Give your agent a picture, such as a photo of your cat, and the skill now says how to make a clay one like it.
+- `match.mjs`: measures a picture on a grid in scene units and checks the clay against it, outline over outline, so that shapes come out right by numbers.
+- The studio, on your own machine: `npm run studio`. Draw on the table, or type what you want, with a picture if you have one. Claude Code or Codex makes it with the model you pick, and the clay lands on the canvas to be picked up, thrown about and changed by asking. Pieces can learn more animations, and download as MP4, GIF, see-through WebP and PNG, or GLB with every animation in it.
+- `kit.critter()` can sit, and takes colours for the eyes (`iris`), the stripes (`stripe`) and the hollow of the ears (`ear`).
 
 ### Changed
 - On a phone, saving a film or copying its link brings the answer into view. It used to come up below the edge of the card.
@@ -19,6 +23,8 @@
 - Sculpting and rendering are much faster: shapes made of `kit.sd` and `kit.op` are compiled to WebAssembly. On an M1 Max a still takes about half a second where it took over two. By samccone (#84).
 
 ### Fixed
+- `?orbit` kept the scene's own framing in name only: it turned the camera to the middle of the floor, and a tall subject lost its head.
+- The ears of `kit.critter()` cats and foxes leaned in, with the edge of the base sticking out of the head, and the mouth was torn.
 - `render.mjs` stops on a misspelled option (`Unknown option --szie. Did you mean --size?`) instead of quietly ignoring it and rendering the wrong thing.
 - The little clay face in the browser tab was cut short on every page but the front one.
 - The front page remembers Mute. By VSK-18 (#78).

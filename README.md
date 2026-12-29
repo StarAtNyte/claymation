@@ -35,6 +35,17 @@ The agent looks at stills of its own work and fixes what's off. On an M1 Max eac
 
 In our [test runs](evals/README.md) a scene took an agent 3 to 21 minutes. Those runs are all published, misses included.
 
+### The studio
+
+From a clone of this repo, there is a page for it. Draw on the canvas, or type what you want and add a picture of it, and pick Claude or Codex and a model. The clay lands on the canvas: pick things up, tap them, and ask for changes.
+
+```bash
+npm run setup      # once
+npm run studio     # then open http://localhost:5178
+```
+
+It runs the `claude` or `codex` command you already have, signed in as you, so what it makes counts towards your own plan. The page answers only to your own computer. A scene is code that the agent writes and runs there to look at its work, as it would in your terminal. Pieces are kept in `out/studio/`.
+
 ## Four scenes that ship with it
 
 | | |

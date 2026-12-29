@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clay studio</title>
+  <!-- importmap -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 28C3 20 7 5 16 4s14 14 9 24q-9 3-18 0z' fill='%23d9472f'/><circle cx='12.5' cy='13' r='4' fill='%23fff'/><circle cx='20' cy='13' r='4' fill='%23fff'/><circle cx='12' cy='13.5' r='2' fill='%23211'/><circle cx='19.5' cy='13.5' r='2' fill='%23211'/></svg>">
+  <link rel="stylesheet" href="/draw/draw.css"><link rel="stylesheet" href="/studio/studio.css">
+</head>
+<body>
+<main class="studio">
+  <div class="stagebox">
+    <nav class="tabs" role="tablist" aria-label="What is on the canvas">
+      <button type="button" role="tab" id="tabSketch" aria-selected="true" aria-controls="sketch-tab">Sketch</button>
+      <button type="button" role="tab" id="tabDraw" aria-selected="false" aria-controls="table">Instant clay</button>
+      <button type="button" role="tab" id="tabClay" aria-selected="false" aria-controls="clay" disabled>Clay</button>
+    </nav>
+    <section class="table" id="table" aria-label="Drawing paper">
+      <canvas id="set" aria-label="Drawing paper. Draw a closed shape and it becomes a clay creature. Without a pointer, use the button Draw one for me."></canvas>
+      <canvas id="ink" aria-hidden="true"></canvas>
+      <header><button type="button" id="sound">Mute</button></header>
+      <div class="say"><h1>Draw something.</h1><p class="what" id="what">It comes alive in clay. Or tell the studio what to make.</p></div>
+      <p class="hint" id="hint"></p>
+      <button type="button" class="boxer" id="box" aria-expanded="false" aria-controls="tray"><i aria-hidden="true"></i><span>Stickers</span></button>
+      <div class="tray" id="tray" role="group" aria-label="Clay stickers" hidden></div>
+      <div class="grip" id="grip" role="toolbar" aria-label="This sticker" hidden></div>
+      <div class="bench"><div class="lumps" id="lumps" role="radiogroup" aria-label="Clay colour"></div>
+        <div class="acts"><button type="button" id="undo" disabled>Undo</button><button type="button" id="clear">Clear</button><button type="button" id="one">Draw one<span class="wide"> for me</span></button><button type="button" id="keep" disabled>Keep it</button></div></div>
+      <p class="sr" id="say" role="status"></p>
+    </section>
+    <section class="sheet" id="sketch-tab" aria-label="Sketch paper">
+      <div class="easel"><canvas id="paper" aria-label="Sketch paper. Draw what you want made in clay."></canvas><i id="ring" hidden></i><p class="sketchHint" id="sketchHint">Draw what you want, then press Make it in clay.</p></div>
+      <div class="kit" role="toolbar" aria-label="Brushes">
+        <div class="set"><button type="button" data-tool="brush" title="B">Brush</button><button type="button" data-tool="eraser" title="E">Eraser</button><button type="button" data-tool="fill" title="F">Fill</button><button type="button" data-tool="line" title="L">Line</button><button type="button" data-tool="oval" title="O">Oval</button><button type="button" data-tool="box" title="R">Box</button></div>
+        <label class="size" title="[ and ]"><span>Size</span><input type="range" id="size" min="0" max="100"><output id="sizeSay" for="size"></output></label>
+        <div class="inks" id="inks" role="radiogroup" aria-label="Colour"><input type="color" id="own" aria-label="A colour of your own"></div>
+        <div class="set end"><button type="button" id="back">Undo</button><button type="button" id="forth">Redo</button><button type="button" id="wipe">Clear</button></div>
+      </div>
+    </section>
+    <section class="clay" id="clay" aria-label="The clay" hidden>
+      <div id="frame"></div>
+      <p class="wait" id="wait"><span class="lumps3" aria-hidden="true"><i></i><i></i><i></i></span><span id="waitSay">Rolling the clay</span></p>
+      <p class="tip" id="tip" hidden>Pick things up. Tap them. Drag the background to look around.</p>
+      <div class="tools" id="tools" hidden><button type="button" id="pause">Hold still</button><button type="button" id="reset">Put it back</button><button type="button" data-zoom="0.85" aria-label="Zoom out">−</button><button type="button" data-zoom="1.18" aria-label="Zoom in">+</button><span class="gap"></span><button type="button" id="move" aria-expanded="false" aria-controls="moves">Animations</button><button type="button" id="save" aria-expanded="false" aria-controls="saves">Download</button></div>
+      <div class="pop" id="moves" hidden><h3>Animations</h3><div class="chips" id="acts" role="group" aria-label="Play an animation"></div><h3>Add one</h3><div class="chips" id="add-acts"></div><p>Or say it in the box: “add an animation where it waves, then falls over”.</p></div>
+      <div class="pop" id="saves" hidden><h3 id="saveTitle">Download</h3>
+        <button type="button" data-as="mp4"><b>Video, MP4</b><span>Post it, or drop it in a video editor</span></button>
+        <button type="button" data-as="gif"><b>GIF</b><span>Chats, READMEs and slides</span></button>
+        <button type="button" data-as="sticker"><b>See-through animation, WebP</b><span>On a web page or as a sticker, no background</span></button>
+        <button type="button" data-as="png"><b>Picture, PNG</b><span>One frame, with the set</span></button>
+        <button type="button" data-as="cutout"><b>See-through picture, PNG</b><span>A logo or an avatar, no background</span></button>
+        <button type="button" data-as="glb"><b>3D model, GLB</b><span>Blender, Unity, Godot, three.js. Every animation is in it</span></button>
+        <button type="button" data-as="light"><b>Light 3D model, GLB</b><span>Games and web pages: about half the size, looks the same</span></button>
+        <a id="code-file" download><b>Scene code, JS</b><span>The piece itself, for three.js and this studio</span></a>
+        <button type="button" data-as="zip"><b>All of them, ZIP</b><span>Takes a minute or so</span></button></div>
+    </section>
+  </div>
+
+  <aside class="desk" aria-label="Make something">
+    <div class="top"><h2 id="title">Clay studio</h2><button type="button" id="fresh" hidden>New piece</button></div>
+    <div class="talk" id="talk" aria-live="polite"></div>
+    <form id="ask">
+      <div class="pics" id="pics" hidden></div>
+      <textarea id="prompt" rows="3" aria-label="What to make" placeholder="A fat orange cat asleep on a stack of books"></textarea>
+      <div class="row"><button type="button" class="add" id="add">Add a picture</button><button type="button" class="add" id="mine" aria-pressed="false" hidden>Use my drawing</button><input type="file" id="file" accept="image/*" multiple hidden></div>
+      <div class="row pick"><label><span>Made by</span><select id="harness"></select></label><label><span>Model</span><select id="model"></select></label><label><span>Care</span><select id="care"><option value="balanced">Balanced</option><option value="careful">Careful</option><option value="quick">Quick</option></select></label></div>
+      <button class="go" id="make">Make it in clay</button><div class="row run" id="run" hidden><button type="button" class="go" id="hold">Pause</button><button type="button" class="go stop" id="stop">Stop</button></div><p class="note" id="problem" role="alert"></p>
+    </form>
+  </aside>
+</main>
+<!-- card -->
+<pre id="code" hidden></pre>
+<script>
+  function noClay(why) { document.documentElement.classList.add('broken'); document.querySelector('#what').textContent = why; }
+</script>
+<script type="module" src="/draw/draw.js" onerror="noClay('Part of the page did not arrive.')"></script>
+<script type="module" src="/studio/sketch.js"></script>
+<script type="module" src="/studio/studio.js"></script>
+</body>
+</html>

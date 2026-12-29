@@ -28,11 +28,13 @@
     "skills/claymation/assets/stage/stage.js",
     "skills/claymation/assets/scenes/",
     "skills/claymation/scripts/render.mjs",
+    "skills/claymation/scripts/match.mjs",
     "types/*.d.ts"
   ],
   "sideEffects": false,
   "scripts": {
     "setup": "npm install --prefix skills/claymation",
+    "studio": "node studio/server.mjs",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs",
     "types": "tsc -p types/tsconfig.json",
     "gallery": "node scripts/gallery.mjs",
