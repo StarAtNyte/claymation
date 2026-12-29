@@ -1,3 +1,55 @@
+> **This is a fork of [fournarin/claymation](https://github.com/fournarin/claymation).** The clay kit, the skill and the drawing table are theirs. This fork adds the Clay studio and makes clay from a picture. Their README follows [below](#claymation).
+
+# Clay studio
+
+**Draw something, give it a picture, or just say what you want. Claude or OpenAI sculpts it in clay, and you can play with it.**
+
+**[Try it in your browser](https://claymation-studio-lemon.vercel.app)** with your own Claude or OpenAI API key, or [run it on your machine](#run-it-on-your-machine) with Claude Code or Codex, no key needed.
+
+<p align="center"><img src="gallery/studio/raya-dance.webp" width="480" alt="Raya, an orange clay creature in goggles, dances with a stylus in one hand"></p>
+
+| | |
+| --- | --- |
+| <img src="gallery/studio/robot.webp" width="420" alt="A round yellow clay robot waters a sunflower from a red can"><br>*"A round robot watering a sunflower"*, then *"Make the robot yellow"* | <img src="gallery/studio/cat.webp" width="420" alt="A tabby clay cat with a red scarf sits on a round mat"><br>*"Make my cat in clay, sitting like this"*, with a photo, then *"Give it a small red scarf"* |
+| <img src="gallery/studio/snail.webp" width="420" alt="A clay snail with a red spiral shell stretches and looks around"><br>*"A small clay snail. Keep it simple."* | <img src="gallery/studio/raya-glasses.webp" width="420" alt="Raya takes the goggles off"><br>*"Make an animation where Raya takes off their glasses"* |
+
+## What it looks like
+
+Sketch it with brushes, fill and shapes, or add a picture:
+
+<img src="gallery/studio/draw.webp" width="830" alt="The studio's sketch paper with a drawing of an orange cat, the prompt box and the API key box beside it">
+
+The clay lands on the canvas. Pick it up, throw it, play its animations, and ask for changes:
+
+<img src="gallery/studio/studio.webp" width="830" alt="Raya in clay on the canvas with the animations menu open and the log of the work beside it">
+
+## What this fork adds
+
+- **Clay from a picture.** The picture is measured on a grid, and the clay's outline is checked against it, so shapes come out right by numbers.
+- **The studio.** Pick the model, watch the log, pause, stop, and change a piece by asking.
+- **Animations on request.** Ask for a wave, a jump or a dance, and each one is kept.
+- **Downloads.** MP4, GIF, see-through WebP and PNG, GLB with every animation in it, the scene's code, or all of it as a ZIP.
+- **A hosted version** with no server behind it. Your key goes from the page straight to Anthropic or OpenAI. It is kept for the tab only, unless you ask the browser to remember it. Pieces stay in your browser.
+
+## Run it on your machine
+
+You need Node 22.20 or newer, ffmpeg, and Claude Code or Codex, signed in.
+
+```bash
+git clone https://github.com/StarAtNyte/claymation
+cd claymation
+npm run setup      # once
+npm run studio     # then open http://localhost:5178
+```
+
+What it makes counts towards your own Claude or Codex plan. The page answers only to your own computer. A scene is code that the agent writes and runs there to look at its work, as it would in your terminal. Pieces are kept in `out/studio/`.
+
+**Host your own:** fork this repo and import it in Vercel; `vercel.json` has the rest. `npm run studio:web` opens that version on your machine.
+
+---
+
+<a name="claymation"></a>
+
 <h1 align="center"><a href="https://fournarin.github.io/claymation/"><img src="gallery/title.webp" width="640" alt="claymation"></a></h1>
 
 <p align="center"><b>A clay kit for three.js and your coding agent.</b><br>Draw something and it comes alive. Describe a scene and it becomes a film.</p>
@@ -39,19 +91,6 @@ It works in Claude Code, Codex, Cursor and [many others](https://github.com/verc
 The agent looks at stills of its own work and fixes what's off. On an M1 Max each one takes about half a second. Installed the skill a while ago? `npx skills update` makes it that quick.
 
 In our [test runs](evals/README.md) a scene took an agent 3 to 21 minutes. Those runs are all published, misses included.
-
-### The studio
-
-From a clone of this repo, there is a page for it. Draw on the canvas, or type what you want and add a picture of it, and pick Claude or Codex and a model. The clay lands on the canvas: pick things up, tap them, and ask for changes.
-
-```bash
-npm run setup      # once
-npm run studio     # then open http://localhost:5178
-```
-
-It runs the `claude` or `codex` command you already have, signed in as you, so what it makes counts towards your own plan. The page answers only to your own computer. A scene is code that the agent writes and runs there to look at its work, as it would in your terminal. Pieces are kept in `out/studio/`.
-
-The studio also runs as a website, with nothing to install: each visitor brings their own Claude or OpenAI API key, and picks a model. `npm run studio:web` opens that version on your machine, and `vercel.json` has what Vercel needs to host it from a fork. There is no server behind it. The key goes from the page straight to Anthropic or OpenAI, and is kept for the tab only, or in the browser if the visitor asks for that. Scenes run in a sandboxed frame that cannot see the key, and pieces stay in the visitor's browser.
 
 ## Four scenes that ship with it
 
