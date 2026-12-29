@@ -51,8 +51,10 @@ export async function mountStage({ scene, canvas, params = new URLSearchParams()
   let controls = null, dirty = false;
   if (params.has('orbit')) {
     const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+    // Where the scene looks, read first: the controls turn the camera to the middle of the floor as they are made.
+    const looksAt = new THREE.Vector3(0, 0, -1).applyQuaternion(stage.camera.quaternion).multiplyScalar(stage.camera.position.length()).add(stage.camera.position);
     controls = new OrbitControls(stage.camera, canvas);
-    controls.target.copy(new THREE.Vector3(0, 0, -1).applyQuaternion(stage.camera.quaternion).multiplyScalar(stage.camera.position.length()).add(stage.camera.position));
+    controls.target.copy(looksAt);
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.update();
     controls.addEventListener('change', () => { dirty = true; });

@@ -107,9 +107,9 @@ export declare function paintGeometry(geometry: THREE.BufferGeometry, paint: (x:
 export declare function baked(options?: { crust?: ColorLike; deep?: ColorLike; pale?: ColorLike; crumb?: ColorLike; flour?: number; cut?: Shape | null; seed?: number }): (x: number, y: number, z: number, normal: THREE.Vector3) => THREE.Color;
 /** A four-legged clay animal facing +x, about 1 unit nose to rump. head pivots at the skull; body is body, legs and tail. */
 export declare function critter(options?: {
-  pose?: 'stand' | 'loaf' | 'curl'; ears?: 'cat' | 'fox' | 'round' | 'floppy' | 'none'; muzzle?: number;
+  pose?: 'stand' | 'sit' | 'loaf' | 'curl'; ears?: 'cat' | 'fox' | 'round' | 'floppy' | 'none'; muzzle?: number;
   tail?: 'thin' | 'brush' | 'stub' | 'none'; eyes?: 'open' | 'closed' | 'none'; legs?: number; plump?: number; stripes?: number;
-  colors?: { coat?: ColorLike; belly?: ColorLike; points?: ColorLike | null; nose?: ColorLike; eye?: ColorLike };
+  colors?: { coat?: ColorLike; belly?: ColorLike; points?: ColorLike | null; nose?: ColorLike; eye?: ColorLike; iris?: ColorLike | null; stripe?: ColorLike | null; ear?: ColorLike | null };
   seed?: number; detail?: number; material?: ClayOptions;
 }): { group: THREE.Group; head: THREE.Group; body: THREE.Mesh };
 /** Share (0..1) of back's on-screen box that front's box covers. Keep it under about 0.3 where characters are level. */

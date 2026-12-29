@@ -1,6 +1,6 @@
 ---
 name: claymation
-description: Make 3D scenes, loops, web pages and small games that look like stop-motion claymation, with plasticine models that show finger marks and tool dents, frames that "boil", movement on twos, and a tabletop set under soft studio light seen through a shallow macro lens. Built on three.js. Runs in the browser, or renders headless to PNG, MP4, WebP and GIF. Use when the user asks for clay, claymation, plasticine, modelling clay, stop motion, a handmade or tactile 3D look, a clay character or diorama, or a clay-style hero section, landing page, game, loop or animation.
+description: Make 3D scenes, loops, web pages and small games that look like stop-motion claymation, with plasticine models that show finger marks and tool dents, frames that "boil", movement on twos, and a tabletop set under soft studio light seen through a shallow macro lens. Built on three.js. Runs in the browser, or renders headless to PNG, MP4, WebP and GIF. Also turns a picture the user sends (a photo of a cat, a child's drawing) into a clay version of what is in it. Use when the user asks for clay, claymation, plasticine, modelling clay, stop motion, a handmade or tactile 3D look, a clay character or diorama, or a clay-style hero section, landing page, game, loop or animation.
 ---
 
 # Claymation
@@ -47,6 +47,16 @@ Settle these before you model, from the user's words or sensible defaults:
 - **Length.** Loops of 2 to 6 seconds are the classic length.
 
 Write the brief as one sentence in quotes at the top of the scene file, like the examples do. Then pick the light (`studio`, `morning`, `golden`, `overcast`, `rainy` or `night`) and a backdrop colour that suits the subject. A soft, warm, desaturated colour almost always works best.
+
+#### When the user gives a picture
+
+A photo, a drawing or a screenshot of a cat means: make that cat, in clay. It should be recognisable, not exact. Open the picture and look at it before anything else, and don't trace its outline: that gives a flat cut-out.
+
+1. Write down what makes it *this* one: what it is, its pose and which way it faces, two or three colours read from the picture, its markings, and the one or two things around it that matter (a hedge, a ball). Put that in the brief at the top of the scene file. Leave the rest out.
+2. Build it with the kit's own shapes: `kit.critter()` for an animal with four legs, the recipes in `references/shapes.md` for the rest. Take the pose, the crop and the screen shape from the picture. Colours come out warmer and darker under the lamp than in the file, so judge them in a render.
+3. Measure instead of guessing. `node <skill>/scripts/match.mjs plan picture.jpg` lays a numbered grid in scene units over the picture (in a photo, give the subject's place with `--box left,top,right,bottom`, as parts of the picture). Read each part's middle, width and height from `plan.png`, list them in the brief, and model at those numbers. `match.mjs check scene.js --only <group>` then renders the clay on the same grid beside the picture, draws its outline over it and says where clay is missing or too much; `--zoom x0,y0,x1,y1` does the same for a face or a hand, and `match.mjs turn scene.js` shows the form from the side and back.
+4. Put your still next to the picture and look at both. Fix the biggest difference first: outline and pose, then the face, then colours and markings. Stop when somebody who knows the original would say "that's the one".
+5. If the subject is unclear or there are several, take the biggest one in focus and tell the user. A person becomes a simple, kind clay figure with their hair, clothes and colours, not a likeness of the face. For a character from a film or a studio, make an original one in the same spirit, and say so.
 
 ### 2. Make the scene file
 

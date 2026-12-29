@@ -122,7 +122,7 @@ test('paint colours one piece in patches on top of its baked shading', () => {
 });
 
 test('a critter stands on its paws in every pose, with a head that can turn', () => {
-  for (const pose of ['stand', 'loaf', 'curl']) {
+  for (const pose of ['stand', 'sit', 'loaf', 'curl']) {
     const c = critter({ pose, ears: 'fox', tail: 'brush', detail: 40, colors: { points: 0x222222 } });
     const box = new THREE.Box3().setFromObject(c.group);
     assert.ok(Math.abs(box.min.y) < 0.02, `${pose} rests on the ground (min y ${box.min.y.toFixed(3)})`);
@@ -135,6 +135,17 @@ test('a critter stands on its paws in every pose, with a head that can turn', ()
   const quarters = new Set(xs.map(([x, z]) => `${Math.sign(x)}${Math.sign(z)}`));
   assert.equal(quarters.size, 4, 'a leg in each corner');
   assert.ok(!xs.some(([x, z]) => Math.abs(x) < 0.1 || Math.abs(z) < 0.02), 'and daylight between them');
+});
+
+test('a critter\'s ears lean out, and its eyes can have a colour', () => {
+  for (const ears of ['cat', 'fox']) {
+    const p = critter({ ears, eyes: 'none', detail: 60 }).head.children[0].geometry.attributes.position; let tip = 0;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > p.getY(tip)) tip = i;
+    assert.ok(Math.abs(p.getZ(tip)) > 0.08, `${ears}: the tip is further out than the foot of the ear (${p.getZ(tip).toFixed(3)})`);
+  }
+  const eyes = (colors) => critter({ colors, detail: 30 }).head.children.slice(2);
+  assert.deepEqual(eyes({ iris: 0x88aa33 }).map((e) => [e.material.color.getHex(), e.children.length]), [[0x88aa33, 1], [0x88aa33, 1]]);
+  assert.ok(eyes({}).every((e) => !e.children.length), 'plain beads without one');
 });
 
 test('overlap is how much of the one behind the one in front hides, and a higher camera hides less', () => {
