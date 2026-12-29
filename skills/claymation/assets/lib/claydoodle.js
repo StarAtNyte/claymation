@@ -403,7 +403,7 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
       f = op.blend(0.09 * size, f, ...d.pulls.map((p) => p.f));
       b = d.pulls.reduce((a, p) => a.map((v, i) => (i < 3 ? min(v, p.bounds[i]) : max(v, p.bounds[i]))), b);
     }
-    install(piece, makePiece(f, b, piece.color, { seed: d.seed + d.pieces.indexOf(piece), scale: clamp(4.6 / size, 2.6, 4.4), detail: clamp(66 / size, 30, 110) }));
+    install(piece, makePiece(f, b, piece.color, { seed: d.seed + d.pieces.indexOf(piece), scale: clamp(4.6 / size, 2.6, 4.4), detail: max(clamp(66 / size, 30, 110), piece.r < 0.03 ? 1.1 / piece.r : 0) }));      // a thin line sculpted coarsely falls to pieces
   };
 
   // What a line is drawn on: the last lump put on that has nearly all of it, so a knob goes on the door and the door on
@@ -559,7 +559,7 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
         }
         const n = new THREE.Vector3(h(ex - e, ey) - h(ex + e, ey), h(ex, ey - e) - h(ex, ey + e), 2 * e); n.z += n.length() * 0.8; return [[ex, ey, h(ex, ey) + r * 0.12], n.normalize()]; };
     } else {                                               // a coil looks out of its higher end, or its peak if it has one
-      const a = on.path[0], b = on.path.at(-1), top = on.path.reduce((m, p) => (p[1] > m[1] ? p : m)), peak = top[1] - max(a[1], b[1]) > (on.bounds[4] - on.bounds[1]) * 0.35, end = peak ? top : a[1] >= b[1] ? a : b; r = min(on.r * 0.85, 0.17); apart = 1.04; [x, y] = end; y += on.r * 0.5;
+      const a = on.path[0], b = on.path.at(-1), top = on.path.reduce((m, p) => (p[1] > m[1] ? p : m)), peak = top[1] - max(a[1], b[1]) > (on.bounds[4] - on.bounds[1]) * 0.35, end = peak ? top : a[1] >= b[1] ? a : b; r = clamp(on.r * 0.85, 0.035, 0.17); apart = 1.04; [x, y] = end; y += on.r * 0.5;
       put = (ex, ey) => [[ex, ey, on.r * 0.75], new THREE.Vector3(0, 0, 1)];
     }
     while (apart > 1.04 && on.surface && [-1, 1].some((s) => on.surface(x + s * r * (apart + 0.85), y) <= r * 0.5)) apart = max(1.04, apart - 0.14);   // both on the head
