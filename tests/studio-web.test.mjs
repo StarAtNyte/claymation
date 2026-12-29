@@ -19,7 +19,7 @@ export function build({ THREE, kit, scene, camera, aspect }) {
 }\n`;
 // What each API would answer, in its own kind of stream. A script is a list of answers: [says, [tool, input], ...].
 const standIn = (script) => `(() => {
-  const script = ${JSON.stringify(script)}, real = window.fetch; window.asked = [];
+  const script = ${JSON.stringify(script)}, real = window.fetch; window.asked = []; window.clayQuiet = { claude: 5000 };
   const sse = (events, hold) => new Response(new ReadableStream({ async start(c) { for (const e of events) { c.enqueue(new TextEncoder().encode('event: ' + e.type + '\\ndata: ' + JSON.stringify(e) + '\\n\\n')); } if (hold) await new Promise(() => {}); c.close(); } }), { headers: { 'content-type': 'text/event-stream' } });
   const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
   window.fetch = async (where, o = {}) => {
@@ -29,11 +29,12 @@ const standIn = (script) => `(() => {
     const can = { image_input: { supported: true }, effort: { supported: true }, thinking: { supported: true, types: { adaptive: { supported: true } } } };
     if (url.includes('/models')) return json(claude ? { data: [{ type: 'model', id: 'claude-opus-5-6', display_name: 'Claude Opus 5.6', max_tokens: 128000, capabilities: can }, { type: 'model', id: 'claude-haiku-5-5', display_name: 'Claude Haiku 5.5', max_tokens: 128000, capabilities: can }], has_more: false } : { object: 'list', data: ['gpt-6.2-sol', 'gpt-6-luna', 'gpt-4o', 'gpt-realtime-2.1', 'gpt-6.2-sol-2026-11-17'].map((id) => ({ id, object: 'model' })) });
     const n = asked.push({ url, body: JSON.parse(o.body), beta: head.get('anthropic-beta') }), [says, ...uses] = script[n - 1] ?? ['Done.'];
+    if (says === 'quiet') return new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('event: message_start\\ndata: ' + JSON.stringify({ type: 'message_start', message: { id: 'm', type: 'message', role: 'assistant', model: 'x', content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 1 } } }) + '\\n\\n')); o.signal?.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError'))); } }), { headers: { 'content-type': 'text/event-stream' } });
     if (says === 'hold') { const s = new Promise((ok, no) => o.signal?.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError')))); return s; }
     if (claude) {
-      const blocks = [...(says ? [{ type: 'text', text: says }] : []), ...uses.map(([name, input], i) => ({ type: 'tool_use', id: 'toolu_' + n + i, name, input }))];
+      const blocks = [...(n === 1 ? [{ type: 'thinking', thinking: 'A ball is round.', signature: 's' }] : []), ...(says ? [{ type: 'text', text: says }] : []), ...uses.map(([name, input], i) => ({ type: 'tool_use', id: 'toolu_' + n + i, name, input }))];
       return sse([{ type: 'message_start', message: { id: 'm' + n, type: 'message', role: 'assistant', model: 'claude-opus-5-6', content: [], stop_reason: null, usage: { input_tokens: 100, cache_read_input_tokens: 1000, output_tokens: 1 } } },
-        ...blocks.flatMap((b, index) => [{ type: 'content_block_start', index, content_block: b.type === 'text' ? { type: 'text', text: '' } : { ...b, input: {} } }, { type: 'content_block_delta', index, delta: b.type === 'text' ? { type: 'text_delta', text: b.text } : { type: 'input_json_delta', partial_json: JSON.stringify(b.input) } }, { type: 'content_block_stop', index }]),
+        ...blocks.flatMap((b, index) => [{ type: 'content_block_start', index, content_block: b.type === 'thinking' ? { type: 'thinking', thinking: '', signature: '' } : b.type === 'text' ? { type: 'text', text: '' } : { ...b, input: {} } }, ...(b.type === 'thinking' ? [{ type: 'content_block_delta', index, delta: { type: 'signature_delta', signature: 's' } }] : []), { type: 'content_block_delta', index, delta: b.type === 'thinking' ? { type: 'thinking_delta', thinking: b.thinking, estimated_tokens: 50 } : b.type === 'text' ? { type: 'text_delta', text: b.text } : { type: 'input_json_delta', partial_json: JSON.stringify(b.input) } }, { type: 'content_block_stop', index }]),
         { type: 'message_delta', delta: { stop_reason: uses.length ? 'tool_use' : 'end_turn' }, usage: { output_tokens: 500 } }, { type: 'message_stop' }]);
     }
     const output = [{ type: 'reasoning', id: 'rs_' + n, summary: [], encrypted_content: 'secret' + n }, ...(says ? [{ type: 'message', id: 'msg_' + n, role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: says, annotations: [] }] }] : []), ...uses.map(([name, input], i) => ({ type: 'function_call', id: 'fc_' + n + i, call_id: 'call_' + n + i, name, arguments: JSON.stringify(input), status: 'completed' }))];
@@ -59,7 +60,8 @@ test('Claude: a key, a model, a picture measured, clay on the canvas, and a chan
   await p.js(`{ const c = Object.assign(document.createElement('canvas'), { width: 400, height: 300 }), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#db3228'; g.arc(180, 150, 100, 0, 7); g.fill(); c.toBlob((b) => { const d = new DataTransfer(); d.items.add(new File([b], 'ball.png', { type: 'image/png' })); document.querySelector('#file').files = d.files; document.querySelector('#file').dispatchEvent(new Event('change')); }); }`);
   await p.until('!document.querySelector("#pics").hidden'); await press(p, '#make');
   const one = await settled(p, 1), asked = await p.js('asked'); assert.equal(one.state, 'done', one.error); assert.equal(one.model, 'claude-opus-5-6'); assert.ok(one.cost > 0.04 && one.cost < 0.05, `${one.cost}`);
-  const [first] = asked, results = (i) => asked[i].body.messages.at(-1).content; assert.match(first.beta, /server-side-fallback/); assert.deepEqual(first.body.thinking, { type: 'adaptive', display: 'updates' }); assert.equal(first.body.output_config.effort, 'medium'); assert.equal(first.body.messages[0].content[1].type, 'image'); assert.match(first.body.system[0].text, /When the user gives a picture/);
+  for (const [kind, what] of [['say', /round/], ['result', /agree/], ['note', /Answer 1: read 1.1k tokens/]]) assert.ok(one.log.some((l) => l.kind === kind && what.test(`${l.text} ${l.detail}`)), `the log has no ${kind}`);
+  const [first] = asked, results = (i) => asked[i].body.messages.at(-1).content; assert.match(first.beta, /server-side-fallback/); assert.deepEqual(first.body.thinking, { type: 'adaptive', display: 'summarized' }); assert.equal(first.body.output_config.effort, 'medium'); assert.equal(first.body.messages[0].content[1].type, 'image'); assert.match(first.body.system[0].text, /When the user gives a picture/);
   assert.equal(results(1)[0].content[1].type, 'image', 'the picture on its grid'); assert.deepEqual(results(2).map((r) => [Boolean(r.is_error), r.content.length]), [[false, 1], [false, 2], [false, 2], [false, 2]], JSON.stringify(results(2).map((r) => r.content[0].text)));
   assert.ok(Number(results(2)[2].content[0].text.match(/agree (\d+)%/)?.[1]) >= 95, results(2)[2].content[0].text); if (process.env.SHOTS) results(2).forEach((r, i) => r.content[1] && fs.writeFileSync(path.join(process.env.SHOTS, `tool-${i}.jpg`), Buffer.from(r.content[1].source.data, 'base64')));
   assert.deepEqual(results(3).map((r) => Boolean(r.is_error)), [true, false, true]); assert.match(results(3)[0].content[0].text, /0 times/);
@@ -72,6 +74,12 @@ test('Claude: a key, a model, a picture measured, clay on the canvas, and a chan
   await press(p, '#hold'); await p.until('asked.length === 8'); assert.equal((await settled(p, 3)).state, 'done', 'and it goes on from there');
   await p.js('location.reload()'); await wait(1500); assert.notEqual(await p.until('document.querySelectorAll(".shelfs button").length === 1', 30000), -1, 'still on the shelf after a reload');
   assert.deepEqual(p.logs.filter(([, t]) => !/401|WebGL|GPU stall/.test(t)), []);
+});
+
+test('a connection that goes quiet is given up, and the piece can go on', { skip, timeout: 120000 }, async () => {
+  const p = await page([['quiet'], ['', ['write_scene', { code: scene }]], ['A ball.']]); await withKey(p, 'sk-ant-good-1234'); await p.until('!document.querySelector("#keyHave").hidden');
+  await type(p, '#prompt', 'a ball'); await press(p, '#make'); const one = await settled(p, 1); assert.equal(one.state, 'paused'); assert.match(one.log.at(-1).text, /Nothing came from Anthropic[\s\S]*Continue/);
+  await press(p, '#hold'); await p.until('asked.length === 3'); assert.equal((await settled(p, 1)).state, 'done');
 });
 
 test('OpenAI: the same through its API, and every kind of file', { skip, timeout: 400000 }, async () => {

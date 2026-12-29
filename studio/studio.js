@@ -7,7 +7,7 @@ const api = hosted?.api ?? (async (where, data) => { const r = await fetch(`/api
 const listen = hosted?.listen ?? ((id, hear) => { const s = new EventSource(`/api/works/${id}/events`); s.onmessage = ({ data }) => hear(JSON.parse(data)); return s; });
 const fileOf = (w, f) => (hosted ? w.urls[f] : `/work/${w.id}/${f}`);
 const keepIn = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-let live = '', logs = kept('logs') === '1', skew = 0, piece = null, events = null, pics = [], makers = [], shown = '', frame = null, withDrawing = false;
+let live = '', logs = kept('logs') !== '0', skew = 0, piece = null, events = null, pics = [], makers = [], shown = '', frame = null, withDrawing = false;
 
 // ---- the canvas: the drawing table, or the clay that was made
 let act = '';                                         // the animation that is playing: '' is the scene's own loop
@@ -63,10 +63,10 @@ function talk() {
   for (const t of piece?.turns ?? []) {
     box.append(make('p', { className: 'asked', textContent: t.prompt || 'Make what is in the picture.' }));
     if (t.images?.length) box.append(make('p', {}, ...t.images.map((f) => make('img', { src: fileOf(piece, f), alt: 'The picture you gave' }))));
-    const steps = t.log.filter((l) => l.kind === 'step'), says = t.log.filter((l) => l.kind === 'say');
+    const steps = t.log.filter((l) => l.kind === 'step'), says = t.log.filter((l) => l.kind === 'say'), doing = t.state === 'paused' ? 'Paused' : live || steps.at(-1)?.text || `Handing it to ${maker(t.harness)?.name ?? t.harness}`;
     if (t.state === 'working' || t.state === 'paused') {
       if (says.length) box.append(make('p', { textContent: says.at(-1).text }));
-      box.append(make('p', { className: 'step now' }, make('span', { textContent: t.state === 'paused' ? 'Paused' : live || steps.at(-1)?.text || `Handing it to ${maker(t.harness)?.name ?? t.harness}` }), ' ', make('span', { className: 'clock' })));
+      box.append(make('p', { className: 'step now' }, make('span', { className: 'doing', textContent: doing }), ' ', make('span', { className: 'clock' })));
     }
     else {
       if (t.state === 'done' && says.length) box.append(make('p', { textContent: says.at(-1).text }));
@@ -88,8 +88,8 @@ const short = (s) => s.replace(/(?:\/[\w.@-]+)+\/([\w.@-]+)/g, '$1');
 // Every line of what it did, with the command or the file, for whoever wants to see.
 function logOf(t) {
   if (!t.log.length) return [];
-  const peep = make('button', { type: 'button', className: 'peep', textContent: logs ? 'Hide the log' : `Show the log (${t.log.length})`, onclick: () => { logs = !logs; keepIn('logs', logs ? '1' : ''); talk(); } }); peep.setAttribute('aria-expanded', String(logs));
-  return logs ? [peep, make('ol', { className: 'log' }, ...folded(t.log).map((l) => { const li = make('li', { className: `log-${l.kind}` }, l.at ? make('time', { textContent: clock(l.at - t.at) }) : '', l.times > 1 ? `${l.text}, ${l.times} times` : l.text); if (l.detail) li.append(make('code', { textContent: short(l.detail), title: l.detail })); return li; }))] : [peep];
+  const peep = make('button', { type: 'button', className: 'peep', textContent: logs ? 'Hide the log' : `Show the log (${t.log.length})`, onclick: () => { logs = !logs; keepIn('logs', logs ? '1' : '0'); talk(); } }); peep.setAttribute('aria-expanded', String(logs));
+  return logs ? [peep, make('ol', { className: 'log' }, ...folded(t.log).map((l) => { const li = make('li', { className: `log-${l.kind}` }, l.at ? make('time', { textContent: clock(l.at - t.at) }) : '', l.times > 1 ? `${l.text}, ${l.times} times` : l.text); if (l.detail) li.append(make(l.kind === 'think' ? 'p' : 'code', { textContent: l.kind === 'think' ? l.detail : short(l.detail), title: l.kind === 'think' ? '' : l.detail })); return li; }))] : [peep];
 }
 const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function tick() { const t = piece?.turns.at(-1), e = $('#talk .clock'); if (e && t) e.textContent = clock((t.took ?? 0) + (piece.busy ? Date.now() + skew - (t.since ?? t.at) : 0)); }
@@ -104,7 +104,7 @@ function open(w) {
   events?.close(); if (piece?.id !== w.id) strike(); piece = w; live = ''; skew = (w.now ?? Date.now()) - Date.now(); $('#tabClay').disabled = false; tab('clay'); if (!frame) wait(w.scene ? 'Setting it up' : w.busy ? 'Rolling the clay' : 'Nothing was made here yet'); play(w); talk(); location.hash === '' || window.history.replaceState(null, '', location.pathname);
   if (!w.busy) return;
   events = listen(w.id, (m) => {
-    if (m.kind === 'now' || m.kind === 'over') piece = m.work; else if (m.kind === 'scene') Object.assign(piece, m, { kind: undefined }); else if (m.kind === 'live') live = m.text; else { live = ''; piece.turns.at(-1).log.push(m); }
+    if (m.kind === 'now' || m.kind === 'over') piece = m.work; else if (m.kind === 'scene') Object.assign(piece, m, { kind: undefined }); else if (m.kind === 'live') { live = m.text; const at = $('#talk .doing'); if (at) { at.textContent = live; return; } } else { live = ''; piece.turns.at(-1).log.push(m); }
     if (m.kind === 'over') { events.close(); if (!frame && !$('#frame .next')) wait(piece.scene ? 'This version did not come out. Tell it what you see.' : 'Nothing was made this time'); } play(piece); talk();
   });
 }

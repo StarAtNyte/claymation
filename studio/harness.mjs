@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { EFFORT, brief as words } from './brief.js';
+import { EFFORT, brief as words, spent, thinking, thought } from './brief.js';
 
 const found = (bin) => (process.env.PATH ?? '').split(path.delimiter).some((d) => { try { fs.accessSync(path.join(d, bin), fs.constants.X_OK); return true; } catch { return false; } });
 // Started from inside a Claude Code session, a new one would take itself for part of that session.
@@ -33,25 +33,36 @@ function doing({ command = '', file = '', about = '' }) {
 }
 const plain = (c) => (typeof c === 'string' ? c : (c ?? []).map((x) => x.text ?? '').join(' ')).trim();
 
+// What a command answered: the end of it, where the numbers are.
+const gave = (text) => (text.trim() && !/^\(Bash completed with no output\)$/.test(text.trim()) ? [{ kind: 'result', text: 'It answered', detail: text.trim().slice(-500) }] : []);
+const linesOf = (s) => String(s ?? '').split('\n').length, lines = (s) => `${linesOf(s)} ${linesOf(s) === 1 ? 'line' : 'lines'}`;
+function use({ id, name, input: i = {} }, was) {
+  if (name === 'Bash') (was.runs ??= new Set()).add(id); const d = doing({ command: i.command, file: i.file_path, about: i.description });
+  if (i.content !== undefined) d.detail += `, ${lines(i.content)}`; if (i.new_string !== undefined) d.detail += `, ${lines(i.old_string)} replaced with ${linesOf(i.new_string)}`; return d;
+}
+
 export const HARNESSES = {
   claude: {
     name: 'Claude', bin: 'claude',
     models: () => [{ id: 'opus', name: 'Opus' }, { id: 'sonnet', name: 'Sonnet' }, { id: 'haiku', name: 'Haiku' }, { id: 'fable', name: 'Fable' }],
     // It may read, write files and run the clay renderer. Anything else that would need a yes is refused, as nobody is there to give it.
-    args: ({ model, session, skill, render, care }) => ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--permission-mode', 'acceptEdits', '--strict-mcp-config', '--tools', 'Read,Write,Edit,Glob,Grep,Bash', '--effort', EFFORT[care] ?? 'medium', '--add-dir', skill,
+    args: ({ model, session, skill, render, care }) => ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--permission-mode', 'acceptEdits', '--strict-mcp-config', '--settings', '{"showThinkingSummaries":true}', '--tools', 'Read,Write,Edit,Glob,Grep,Bash', '--effort', EFFORT[care] ?? 'medium', '--add-dir', skill,
       '--allowedTools', `Read,Write,Edit,Glob,Grep,Bash(node ${render} *),Bash(node ${path.join(path.dirname(render), 'match.mjs')} *)`, ...(model ? ['--model', model] : []), ...(session ? ['--resume', session] : [])],
     read(e, was = {}) {
       // Thinking and writing a whole scene take the longest and are only reported when they are over. These are the parts as they come.
       if (e.type === 'stream_event') {
         const { type, content_block: b, delta } = e.event ?? {};
-        if (type === 'content_block_start') { was.lines = 0; was.writes = b?.type === 'tool_use' && /^(Write|Edit)$/.test(b.name); return b?.type === 'thinking' ? [{ kind: 'live', text: 'Thinking' }] : was.writes ? [{ kind: 'live', text: 'Writing the scene' }] : []; }
+        if (type === 'content_block_start') { was.lines = 0; was.writes = b?.type === 'tool_use' && /^(Write|Edit)$/.test(b.name); if (b?.type === 'thinking') was.since = Date.now(); return b?.type === 'thinking' ? [thinking()] : was.writes ? [{ kind: 'live', text: 'Writing the scene' }] : []; }
         if (type === 'content_block_delta' && was.writes && delta?.partial_json) { const n = was.lines; was.lines += delta.partial_json.split('\\n').length - 1; return Math.floor(was.lines / 10) > Math.floor(n / 10) ? [{ kind: 'live', text: `Writing the scene, ${was.lines} lines` }] : []; }
         return [];
       }
-      if (e.type === 'user') return (Array.isArray(e.message?.content) ? e.message.content : []).filter((c) => c.type === 'tool_result' && c.is_error).map((c) => ({ kind: 'trouble', text: plain(c.content).slice(0, 600) }));
-      if (e.type === 'system' && e.subtype === 'init') return [{ kind: 'session', id: e.session_id }];
-      if (e.type === 'assistant') return (e.message?.content ?? []).flatMap((c) => (c.type === 'text' && c.text.trim() ? [said(c.text.trim())] : c.type === 'tool_use' ? [doing({ command: c.input?.command, file: c.input?.file_path, about: c.input?.description })] : []));
-      if (e.type === 'result') return [e.is_error ? { kind: 'error', text: String(e.result || e.errors?.join(' ') || 'Claude stopped with an error.') } : { kind: 'end', cost: e.total_cost_usd }];
+      if (e.type === 'user') return (Array.isArray(e.message?.content) ? e.message.content : []).filter((c) => c.type === 'tool_result').flatMap((c) => (c.is_error ? [{ kind: 'trouble', text: plain(c.content).slice(0, 600) }] : was.runs?.has(c.tool_use_id) ? gave(plain(c.content)) : []));
+      if (e.type === 'system' && e.subtype === 'init') return [{ kind: 'session', id: e.session_id }, ...(e.model ? [{ kind: 'note', text: `Started with ${e.model}` }] : [])];
+      if (e.type === 'system' && e.subtype === 'thinking_tokens') return [thinking(e.estimated_tokens)];
+      if (e.type === 'system' && e.subtype === 'status' && e.status === 'requesting') return [{ kind: 'live', text: 'Waiting for Claude to answer' }];
+      if (e.type === 'system' && e.subtype === 'api_retry') return [{ kind: 'note', text: 'Claude could not be reached or is busy. Trying again.' }];
+      if (e.type === 'assistant') return (e.message?.content ?? []).flatMap((c) => (c.type === 'text' && c.text.trim() ? [said(c.text.trim())] : c.type === 'thinking' ? thought(was.since ?? Date.now(), c.thinking) : c.type === 'tool_use' ? [use(c, was)] : []));
+      if (e.type === 'result') return [e.is_error ? { kind: 'error', text: String(e.result || e.errors?.join(' ') || 'Claude stopped with an error.') } : { kind: 'end', cost: e.total_cost_usd }, ...(e.usage && !e.is_error ? [{ kind: 'note', text: `Finished: ${spent((e.usage.input_tokens ?? 0) + (e.usage.cache_read_input_tokens ?? 0) + (e.usage.cache_creation_input_tokens ?? 0), e.usage.output_tokens ?? 0)}` }] : [])];
       return [];
     },
   },
@@ -59,15 +70,18 @@ export const HARNESSES = {
     name: 'Codex', bin: 'codex', models: () => codexModels(),
     // Its own sandbox lets it write in the piece's folder and nowhere else.
     args: ({ model, session, care, images = [] }) => ['exec', ...(session ? ['resume'] : []), '--json', '--skip-git-repo-check', '-c', 'sandbox_mode="workspace-write"', '-c', `model_reasoning_effort="${EFFORT[care] ?? 'medium'}"`, ...(model ? ['-m', model] : []), ...images.flatMap((f) => ['-i', f]), ...(session ? [session] : []), '-'],
-    read(e) {
+    read(e, was = {}) {
       if (e.type === 'thread.started') return [{ kind: 'session', id: e.thread_id }];
       const i = e.item;
       if (e.type === 'item.completed' && i?.type === 'agent_message') return [said(i.text)];
       if (e.type === 'item.started' && i?.type === 'command_execution') return [doing({ command: i.command })];
       if (e.type === 'item.completed' && i?.type === 'command_execution' && i.exit_code) return [{ kind: 'trouble', text: (i.aggregated_output ?? '').trim().slice(-600) || `The command ended with ${i.exit_code}.` }];
-      if (e.type === 'item.started' && i?.type === 'reasoning') return [{ kind: 'live', text: 'Thinking' }];
+      if (e.type === 'item.completed' && i?.type === 'command_execution') { was.since = Date.now(); return gave(i.aggregated_output ?? ''); }
+      if (e.type === 'turn.started') { was.since = Date.now(); return [{ kind: 'live', text: 'Thinking' }]; }
+      if (e.type === 'item.started' && i?.type === 'reasoning') { was.since = Date.now(); return [{ kind: 'live', text: 'Thinking' }]; }
+      if (e.type === 'item.completed' && i?.type === 'reasoning') { const t = thought(was.since ?? Date.now(), i.text); was.since = Date.now(); return t; }
       if (e.type === 'item.completed' && i?.type === 'file_change') return [doing({ file: i.changes?.[0]?.path })];
-      if (e.type === 'turn.completed') return [{ kind: 'end' }];
+      if (e.type === 'turn.completed') return [{ kind: 'end' }, ...(e.usage ? [{ kind: 'note', text: `Finished: ${spent(e.usage.input_tokens ?? 0, e.usage.output_tokens ?? 0)}` }] : [])];
       if (e.type === 'turn.failed' || e.type === 'error') return [{ kind: 'error', text: e.error?.message ?? e.message ?? 'Codex stopped with an error.' }];
       return [];
     },

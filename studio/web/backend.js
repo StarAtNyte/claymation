@@ -2,7 +2,7 @@
 // is asked straight from here with their key, the scene runs in a frame of its own, and the pieces stay in this browser.
 import skill from '../../skills/claymation/SKILL.md';
 import shapes from '../../skills/claymation/references/shapes.md';
-import { EFFORT, brief } from '../brief.js';
+import { EFFORT, brief, spent } from '../brief.js';
 import { HOW, TOOLS, stepOf, use } from './tools.js';
 import { MODELS, costOf, testKey } from './models.js';
 import { WHO, keyOf, keys as keyBox, showKey } from './keys.js';
@@ -79,19 +79,20 @@ async function work(w, t, talk, signal, job, tell) {
   const who = MODELS[t.harness], about = (await harnesses()).find((h) => h.id === t.harness).models.find((m) => m.id === t.model);
   const on = (m) => { if (m.kind === 'live') { job.live = m; return tell(m); } job.live = null; const line = { ...m, detail: m.detail || undefined, at: Date.now() }; t.log.push(line); tell(line); };
   const piece = { get code() { return w.code; }, get plan() { return w.plan; }, file: (name) => (w.turns.some((x) => x.images.includes(name)) ? get('files', `${w.id}/${name}`) : null), async save({ code, plan }) { if (plan) w.plan = plan; if (code !== undefined) { w.code = code; w.scene++; } await save(w); if (code !== undefined) { const v = await view(w); tell({ kind: 'scene', scene: w.scene, code, urls: v.urls }); } } };
+  on({ kind: 'note', text: `Started with ${t.model}` });
   for (let n = 0; ;) {
     signal.throwIfAborted(); const calls = who.pending(talk.said);
     if (calls.length) {
       const done = []; for (const call of calls) {
         if (talk.cut) { done.push({ call, bad: true, text: 'Your answer was too long and was cut off, so this was not done. Make it shorter, or do it in parts.' }); continue; }
-        on(stepOf(call)); try { done.push({ call, ...await use(call, piece, signal) }); } catch (e) { signal.throwIfAborted(); on({ kind: 'trouble', text: e.message.slice(0, 600) }); done.push({ call, bad: true, text: e.message }); }
+        on(stepOf(call)); try { const r = await use(call, piece, signal); if (r.image) on({ kind: 'result', text: 'It answered', detail: r.text.slice(0, 500) }); done.push({ call, ...r }); } catch (e) { signal.throwIfAborted(); on({ kind: 'trouble', text: e.message.slice(0, 600) }); done.push({ call, bad: true, text: e.message }); }
       }
       talk.cut = false; talk.said.push(...who.answer(done)); await Promise.all([put('talks', w.id, talk), save(w)]); continue;
     }
     if (n++ >= STEPS[t.care]) throw Object.assign(new Error(`It has looked at the clay many times now and is not done. Continue if you want it to go on.`), { rest: true });
-    on({ kind: 'live', text: n === 1 ? `Asking ${WHO[t.harness].name}` : 'Thinking' });
+    on({ kind: 'live', text: `Waiting for ${WHO[t.harness].name} to answer` });
     const r = await who.next({ key: keyOf(t.harness), model: t.model, about, system: SYSTEM, tools: TOOLS, talk: talk.said, effort: EFFORT[t.care], signal, on, id: w.id });
-    for (const k of Object.keys(t.tokens)) t.tokens[k] += r.used[k]; t.cost = costOf(t.model, t.tokens); if (r.wrong) throw bad(r.wrong);
+    for (const k of Object.keys(t.tokens)) t.tokens[k] += r.used[k]; t.cost = costOf(t.model, t.tokens); on({ kind: 'note', text: `Answer ${n}: ${spent(r.used.fresh + r.used.cached + r.used.stored, r.used.out)}` }); if (r.wrong) throw bad(r.wrong);
     talk.said.push(...r.add); talk.cut = r.cut; await Promise.all([put('talks', w.id, talk), save(w)]);
     if (!r.calls) { if (!w.scene) throw bad('It finished without making a scene. Try saying it another way.'); return; }
   }

@@ -1,6 +1,12 @@
 // What an agent is asked, whoever runs it: Claude Code or Codex on your own machine, or an API from the hosted page. how
 // says what each step is called there. The first time it gets the whole brief; after that it is the same conversation.
 
+// What the log says of a stretch of thinking and of tokens, so that both versions of the studio say it the same way.
+const count = (n) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 10000 ? 1 : 0)}k`);
+export const thinking = (tokens) => ({ kind: 'live', text: tokens ? `Thinking, about ${count(tokens)} tokens so far` : 'Thinking' });
+export const thought = (since, text) => { const s = Math.round((Date.now() - since) / 1000), said = text?.trim(); if (said && s < 2) return [{ kind: 'say', text: said }]; return said || s >= 5 ? [{ kind: 'think', text: `Thought for ${s < 90 ? `${s} seconds` : `${Math.floor(s / 60)} min ${s % 60} s`}`, ...(said && { detail: said }) }] : []; };
+export const spent = (read, wrote) => `read ${count(read)} tokens, wrote ${count(wrote)}`;
+
 // How long it may think. Shapes come from measuring, so more thought buys less here than another look does.
 export const EFFORT = { quick: 'low', balanced: 'medium', careful: 'high' };
 
@@ -22,7 +28,9 @@ For people and characters keep to what the skill says under "When the user gives
 - Shapes: blend a part from several primitives where its outline changes, taper limbs, and give small parts a detail of 100 to 200 so that edges stay crisp. Keep lumps at 0.3 to 0.5 and dents low on faces and small parts, or they lose their shape.
 - ${how.edit}
 ${acts}`;
-  if (again) return `The user looked at the clay and says:\n\n${prompt}\n${seen}\nChange scene.js to match and leave everything they did not mention as it is.\n${form}\n${looks} Then say in one or two plain sentences what you changed.\n`;
+  // A long think is a blank page to whoever is watching, and a look at the clay settles more than working it out does.
+  const soon = 'The user is watching and sees nothing while you think. First say in one sentence what you are going to do. Then don\'t work everything out in your head: save a rough version soon, look at it, and refine from what you see, with a short sentence before each round.';
+  if (again) return `The user looked at the clay and says:\n\n${prompt}\n${seen}\nChange scene.js to match and leave everything they did not mention as it is.\n${form}\n${soon}\n${looks} Then say in one or two plain sentences what you changed.\n`;
   return `Make a clay scene for somebody who is watching in the claymation studio. They asked for:\n\n${prompt || 'Make what is in the picture.'}\n${seen}
 ${how.read}
 
@@ -31,6 +39,7 @@ ${how.read}
 - The user can pick things up and throw them about. Give each character and each loose thing one THREE.Group of its own, with a name, added straight to the scene. Name the ground, the walls and anything that must stay put "ground" or "set-...".
 ${form}
 - Take a still of the finished framing with: ${how.look}
+- ${soon}
 - ${looks}
 - Don't ask questions: nobody can answer until you are done.
 
