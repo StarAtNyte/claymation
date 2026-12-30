@@ -17,7 +17,7 @@ async function film(code, act) {
       const config = { codec: 'avc1.640028', width: w, height: h, bitrate: 6e6, framerate: FPS };
       if ((await VideoEncoder.isConfigSupported(config).catch(() => null))?.supported) { const { Muxer, ArrayBufferTarget } = await import('/draw/vendor/mp4-muxer.js'); target = new ArrayBufferTarget(); muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h, frameRate: FPS }, fastStart: 'in-memory' }); enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { failed = e; } }); enc.configure(config); }
     }
-    if (!enc) return void kept.push(p);
+    if (!enc) { const c = canvas(w, h); c.getContext('2d').drawImage(p, 0, 0); p.close(); return void kept.push(await blobOf(c, 'image/jpeg', 0.95)); }        // small, as a film has hundreds
     if (failed) throw failed; const hold = Math.max(1, Math.round(FPS / fps));
     for (let i = 0; i < hold; i++, n++) { const f = new VideoFrame(p, { timestamp: Math.round(n * 1e6 / fps / hold), duration: Math.round(1e6 / fps / hold) }); enc.encode(f, { keyFrame: n % 48 === 0 }); f.close(); } p.close();
     while (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 10));
@@ -25,8 +25,8 @@ async function film(code, act) {
   if (enc) { await enc.flush(); enc.close(); if (failed) throw failed; muxer.finalize(); return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4' }; }
   // No H.264 to write with, so the browser records it as it plays, in whichever kind it has.
   const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => window.MediaRecorder?.isTypeSupported(t)); if (!type) throw new Error('This browser cannot write video. Take the GIF instead.');
-  const c = canvas(...size), g = c.getContext('2d'), parts = []; g.drawImage(kept[0], 0, 0); const rec = new MediaRecorder(c.captureStream(FPS), { mimeType: type, videoBitsPerSecond: 9e6 }), ended = new Promise((r) => { rec.onstop = r; }); rec.ondataavailable = (e) => parts.push(e.data); rec.start();
-  const t0 = performance.now(); for (const [i, p] of kept.entries()) { g.drawImage(p, 0, 0); p.close(); await new Promise((r) => setTimeout(r, Math.max(0, t0 + (i + 1) * 1000 / rate - performance.now()))); }
+  const c = canvas(...size), g = c.getContext('2d'), parts = []; g.drawImage(await createImageBitmap(kept[0]), 0, 0); const rec = new MediaRecorder(c.captureStream(FPS), { mimeType: type, videoBitsPerSecond: 9e6 }), ended = new Promise((r) => { rec.onstop = r; }); rec.ondataavailable = (e) => parts.push(e.data); rec.start();
+  const t0 = performance.now(); for (const [i, b] of kept.entries()) { const p = await createImageBitmap(b); g.drawImage(p, 0, 0); p.close(); await new Promise((r) => setTimeout(r, Math.max(0, t0 + (i + 1) * 1000 / rate - performance.now()))); }
   rec.stop(); await ended; return { blob: new Blob(parts, { type: type.split(';')[0] }), ext: type.includes('mp4') ? 'mp4' : 'webm' };
 }
 async function gif(code, act) {

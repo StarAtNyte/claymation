@@ -37,6 +37,7 @@ For something more careful, go to **Sketch**. Draw it with brushes, fill and sha
 
 - **Clay from a picture.** The picture is measured on a grid, and the clay's outline is checked against it, so shapes come out right by numbers.
 - **The studio.** Pick the model, watch the log, pause, stop, and change a piece by asking.
+- **Films.** Set *Make* to a film of 15 or 30 seconds and say what happens. It is told in several shots with a camera of its own, and downloads as a video.
 - **Animations on request.** Ask for a wave, a jump or a dance, and each one is kept.
 - **Downloads.** MP4, GIF, see-through WebP and PNG, GLB with every animation in it, the scene's code, or all of it as a ZIP.
 - **A hosted version** with no server behind it. Your key goes from the page straight to Anthropic or OpenAI. It is kept for the tab only, unless you ask the browser to remember it. Pieces stay in your browser.

@@ -45,7 +45,7 @@ const ready = (async () => { for (const w of await all('works')) if (w.turns.at(
 
 // crypto.randomUUID is only there over https or on localhost; getRandomValues is there over plain http too.
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');
-async function make({ id, prompt = '', harness, model = '', images = [], drawing, care = 'balanced' }) {
+async function make({ id, prompt = '', harness, model = '', images = [], drawing, care = 'balanced', kind = 'loop' }) {
   const who = MODELS[harness]; if (!who) throw bad('Choose Claude or OpenAI.'); const key = keyOf(harness); if (!key) { document.querySelector('#keyIn')?.focus(); throw bad(`Add your ${WHO[harness].name} API key first.`); }
   prompt = prompt.trim().slice(0, 8000); if (!prompt && !images.length && !drawing) throw bad('Say what to make, or add a picture.');
   if (jobs.size) throw bad('One is being made already. Wait for it, or stop it.');
@@ -56,12 +56,12 @@ async function make({ id, prompt = '', harness, model = '', images = [], drawing
     for (const p of given) await put('files', `${w.id}/${p.name}`, await (await fetch(p.url)).blob());
     // The talk goes on with the same model. Another one, or a new edition of the guide, begins afresh and is shown the scene.
     let talk = old && await get('talks', w.id); if (talk && (talk.harness !== harness || talk.model !== model || talk.edition !== EDITION)) talk = null;
-    let text = brief({ prompt, images: given.map((p) => p.name), again: Boolean(w.scene), care, drawn: drawing ? given.at(-1).name : null, how: HOW });
+    let text = brief({ prompt, images: given.map((p) => p.name), again: Boolean(w.scene), care, kind, drawn: drawing ? given.at(-1).name : null, how: HOW });
     if (w.scene && !talk) text += `\nThis is scene.js as it stands:\n\n${w.code}\n`;
     talk ??= { harness, model, edition: EDITION, said: [] };
     const left = who.pending(talk.said); if (left.length) talk.said.push(...who.answer(left.map((call) => ({ call, text: 'The user stopped this before it was done.', bad: true }))));
     talk.said.push(who.ask(text, given)); await put('talks', w.id, talk);
-    w.turns.push({ prompt, images: given.map((p) => p.name), harness, model, care, state: 'working', log: [], at: Date.now(), took: 0, tokens: { fresh: 0, cached: 0, stored: 0, out: 0 } });
+    w.turns.push({ prompt, images: given.map((p) => p.name), harness, model, care, kind, state: 'working', log: [], at: Date.now(), took: 0, tokens: { fresh: 0, cached: 0, stored: 0, out: 0 } });
     return await begin(w, talk, free);
   } catch (e) { if (!jobs.has(w.id)) free(); throw e; }
 }

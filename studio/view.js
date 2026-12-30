@@ -10,17 +10,18 @@ addEventListener('error', (e) => tell({ kind: 'broken', text: e.message })); add
 
 // On the hosted page a scene is kept in the browser and not on a server, so the page hands it over as text.
 if (!src) src = await new Promise((ok) => { addEventListener('message', function take(e) { if (e.source !== parent || e.data?.do !== 'scene') return; removeEventListener('message', take); ok(URL.createObjectURL(new Blob([e.data.code], { type: 'text/javascript' }))); }); tell({ kind: 'waiting' }); });
-const mod = await import(src), stage = await mountStage({ scene: mod, canvas, keys: false, params: new URLSearchParams('orbit') });
-const { scene, camera, controls, set, live } = stage, home = { p: camera.position.clone(), t: controls.target.clone() };
+// A film has a camera of its own, so there the hand stays off it and off the things.
+const mod = await import(src), film = Boolean(mod.meta?.film), stage = await mountStage({ scene: mod, canvas, keys: false, params: new URLSearchParams(film ? '' : 'orbit') });
+const { scene, camera, set, live } = stage, controls = stage.controls ?? { target: new THREE.Vector3(), update() {} }, home = { p: camera.position.clone(), t: controls.target.clone() };
 // Some air round the piece, as the buttons lie over the edges of the canvas.
-camera.zoom = 0.84; camera.updateProjectionMatrix();
+if (film) canvas.style.cursor = 'default'; else { camera.zoom = 0.84; camera.updateProjectionMatrix(); }
 controls.enablePan = false; controls.minDistance = home.p.distanceTo(home.t) * 0.35; controls.maxDistance = home.p.distanceTo(home.t) * 1.6;
 
 // What stays put: the paper, the lights, whatever is called ground or set-..., and anything as big as the set.
 const box = new THREE.Box3(), size = new THREE.Vector3(), wide = 2 * home.p.distanceTo(home.t) * Math.tan(camera.fov * Math.PI / 360) * max(1, camera.aspect);
 const things = new Map();
 const fixed = (o) => o.isLight || Object.values(set).includes(o) || /^(ground|floor|set\b|wall|sky|backdrop)/i.test(o.name) || (box.setFromObject(o).isEmpty() || max(...box.getSize(size).toArray()) > wide * 0.8);
-for (const o of scene.children) if (!fixed(o)) things.set(o, { x: 0, y: 0, z: 0, v: 0, spin: 0, act: null, was: null });
+if (!film) for (const o of scene.children) if (!fixed(o)) things.set(o, { x: 0, y: 0, z: 0, v: 0, spin: 0, act: null, was: null });
 
 // The scene poses its things first, then what your hand did to them is added on top, and taken off again before the
 // next pose, so its own animation never notices.
@@ -49,13 +50,13 @@ const span = new THREE.Box3(), near = () => scene.children.filter((o) => !o.isLi
 let peeked = 0;
 const touch = (e) => { aim(e); for (const h of ray.intersectObjects(near(), true)) { let o = h.object; if (!o.visible) continue; while (o.parent !== scene) o = o.parent; if (o === set.backdrop && h.object === set.backdrop) return null; return things.has(o) ? { o, point: h.point } : null; } return null; };
 canvas.addEventListener('pointerdown', (e) => {
-  if (e.button || held) return; const h = touch(e); if (!h) return;
+  if (film || e.button || held) return; const h = touch(e); if (!h) return;
   e.stopImmediatePropagation(); canvas.setPointerCapture(e.pointerId); controls.enabled = false; const s = things.get(h.o);
   plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), h.point);
   held = { o: h.o, id: e.pointerId, from: h.point.clone(), x: s.x, y: s.y, z: s.z, far: 0, px: e.clientX, py: e.clientY }; s.v = 0; canvas.classList.add('held'); stage.play(); tell({ kind: 'touched' });
 }, { capture: true });
 canvas.addEventListener('pointermove', (e) => {
-  if (!held) { if (e.pointerType === 'mouse' && !e.buttons && e.timeStamp - peeked > 90) { peeked = e.timeStamp; canvas.classList.toggle('over', Boolean(touch(e))); } return; }
+  if (!held) { if (!film && e.pointerType === 'mouse' && !e.buttons && e.timeStamp - peeked > 90) { peeked = e.timeStamp; canvas.classList.toggle('over', Boolean(touch(e))); } return; }
   if (e.pointerId !== held.id) return; held.far = max(held.far, Math.hypot(e.clientX - held.px, e.clientY - held.py)); if (held.far < 6) return;
   aim(e); if (!ray.ray.intersectPlane(plane, hit)) return; const s = things.get(held.o), d = hit.sub(held.from), most = wide * 0.7;
   s.x = max(-most, min(most, held.x + d.x)); s.z = max(-most, min(most, held.z + d.z)); s.y = max(0, min(most, held.y + d.y));
@@ -71,8 +72,10 @@ addEventListener('message', (e) => {
   if (e.source !== parent) return; const what = e.data?.do;
   if (what === 'pause') { going = !going; going ? stage.play() : stage.pause(); tell({ kind: 'playing', going }); }
   if (what === 'act') { for (const s of things.values()) if (s.was) { s.was = null; } acts.back(); act = acts.names.includes(e.data.name) ? e.data.name : ''; since = 0; stage.play(); going = true; tell({ kind: 'playing', going }); tell({ kind: 'acting', name: act }); }
+  if (film && what === 'reset') { stage.shoot(0); stage.play(); going = true; tell({ kind: 'playing', going }); }
+  if (film) return;
   if (what === 'zoom') { camera.zoom = min(3, max(0.35, camera.zoom * e.data.by)); camera.updateProjectionMatrix(); stage.redraw(); }
   if (what === 'reset') { camera.zoom = 0.84; camera.updateProjectionMatrix(); for (const s of things.values()) Object.assign(s, { x: 0, y: 0, z: 0, v: 0, spin: 0, act: null }); camera.position.copy(home.p); controls.target.copy(home.t); controls.update(); stage.play(); going = true; tell({ kind: 'playing', going }); }
 });
 window.view = { stage, things };                    // for the tests and the console
-tell({ kind: 'ready', things: things.size, actions: acts.names });
+tell({ kind: 'ready', film, things: things.size, actions: acts.names });

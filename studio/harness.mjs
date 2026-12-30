@@ -98,6 +98,7 @@ export const version = (id) => spawnSync(HARNESSES[id].bin, ['--version'], { enc
 export function brief({ skill, render, ...ask }) {
   const match = `node ${path.join(path.dirname(render), 'match.mjs')}`;
   return words({ ...ask, how: {
+    shots: `node ${render} scene.js --sheet 8 --out shots, then open the picture that it writes`,
     where: 'in this folder', pictures: 'Open and look at each one first.', last: 'If the subject is small or has fine parts, crop nothing: use --zoom below.',
     plan: (f) => `${match} plan ${f}   writes plan.png: the picture on a numbered grid in scene units. In a photo it needs --box left,top,right,bottom for the subject.`, list: 'Open plan.png and write a list',
     check: `${match} check scene.js --at 0 --only <group names>   renders the clay on the same grid and writes match.png: picture, clay, and the clay's outline over the picture. Open it.`, zoom: '--zoom x0,y0,x1,y1',

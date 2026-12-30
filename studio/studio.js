@@ -30,7 +30,7 @@ const nameTools = (on) => { $('#pause').textContent = on ? 'Hold still' : 'Move 
 addEventListener('message', ({ source, data }) => {
   const from = [...$('#frame').children].find((f) => f.contentWindow === source); if (!from || !data?.clay) return;
   if (data.kind === 'waiting' && from.code) from.contentWindow.postMessage({ do: 'scene', code: from.code }, '*');
-  if (data.kind === 'ready') { for (const f of [...$('#frame').children]) if (f !== from) f.remove(); from.classList.remove('next'); frame = from; wait(''); nameTools(true); $('#tools').hidden = false; offerActs(data.actions ?? []); $('#tip').hidden = Boolean(kept('played')); }
+  if (data.kind === 'ready') { for (const f of [...$('#frame').children]) if (f !== from) f.remove(); from.classList.remove('next'); frame = from; wait(''); nameTools(true); $('#tools').hidden = false; offerActs(data.actions ?? []); $('#tip').hidden = Boolean(data.film || kept('played')); $('#reset').textContent = data.film ? 'From the start' : 'Put it back'; for (const b of [$('#move'), ...document.querySelectorAll('[data-zoom]')]) b.hidden = Boolean(data.film); }
   if (data.kind === 'broken' && from !== frame) { from.remove(); if (!frame && !piece?.busy) wait('This version did not come out. Tell it what you see.'); }
   if (data.kind === 'touched') { keepIn('played', '1'); $('#tip').hidden = true; }
   if (data.kind === 'playing') nameTools(data.going);
@@ -58,9 +58,10 @@ for (const b of document.querySelectorAll('[data-as]')) b.onclick = async () => 
 // ---- the talk: what was asked and what happened, or the shelf of earlier pieces
 const maker = (id) => makers.find((m) => m.id === id), modelName = (t) => maker(t.harness)?.models.find((m) => m.id === t.model)?.name ?? t.model;
 const took = (ms) => (ms < 90000 ? `${Math.round(ms / 1000)} seconds` : `${Math.round(ms / 60000)} minutes`);
+const LONG = { short: 1, long: 1 };
 function talk() {
-  const box = $('#talk'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60; box.replaceChildren(); $('#title').textContent = piece ? 'Your piece' : 'Clay studio'; $('#fresh').hidden = !piece;
-  $('#prompt').placeholder = piece ? 'Make it ginger, and give it a hat' : 'A fat orange cat asleep on a stack of books';
+  const box = $('#talk'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60; box.replaceChildren(); $('#title').textContent = piece ? (piece.turns.at(-1)?.kind in LONG ? 'Your film' : 'Your piece') : 'Clay studio'; $('#fresh').hidden = !piece;
+  $('#prompt').placeholder = piece ? 'Make it ginger, and give it a hat' : $('#kind').value in LONG ? 'A snail wants the last strawberry, but a bird has seen it too' : 'A fat orange cat asleep on a stack of books';
   for (const t of piece?.turns ?? []) {
     box.append(make('p', { className: 'asked', textContent: t.prompt || 'Make what is in the picture.' }));
     if (t.images?.length) box.append(make('p', {}, ...t.images.map((f) => make('img', { src: fileOf(piece, f), alt: 'The picture you gave' }))));
@@ -102,7 +103,7 @@ async function order(what) {
 }
 $('#hold').onclick = () => order(piece?.busy ? 'pause' : 'continue'); $('#stop').onclick = () => order('stop');
 function open(w) {
-  events?.close(); if (piece?.id !== w.id) strike(); piece = w; live = ''; skew = (w.now ?? Date.now()) - Date.now(); $('#tabClay').disabled = false; tab('clay'); if (!frame) wait(w.scene ? 'Setting it up' : w.busy ? 'Rolling the clay' : 'Nothing was made here yet'); play(w); talk(); location.hash === '' || window.history.replaceState(null, '', location.pathname);
+  events?.close(); if (piece?.id !== w.id) { strike(); $('#kind').value = w.turns.at(-1)?.kind ?? 'loop'; } piece = w; live = ''; skew = (w.now ?? Date.now()) - Date.now(); $('#tabClay').disabled = false; tab('clay'); if (!frame) wait(w.scene ? 'Setting it up' : w.busy ? 'Rolling the clay' : 'Nothing was made here yet'); play(w); talk(); location.hash === '' || window.history.replaceState(null, '', location.pathname);
   if (w.busy) follow(w);
 }
 let heard = 0;
@@ -151,6 +152,7 @@ function models() { const id = $('#harness').value, list = maker(id)?.models ?? 
 $('#harness').onchange = () => { keepIn('harness', $('#harness').value); models(); hosted?.showKey(); showBudget(); }; $('#model').onchange = () => keepIn(`model-${$('#harness').value}`, $('#model').value);
 hosted?.keys($, { changed: async () => { makers = await api('harnesses'); models(); }, who: () => $('#harness').value });
 if (kept('care')) $('#care').value = kept('care'); $('#care').onchange = () => keepIn('care', $('#care').value);
+$('#kind').onchange = () => { if (!piece) talk(); };
 $('#prompt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$('#make').hidden) $('#ask').requestSubmit(); } };
 // With a key of your own on this computer: what today has come to.
 const showBudget = async () => { const b = $('#harness').value === 'claude' ? await api('budget').catch(() => null) : null; $('#budget').hidden = !b; if (b) $('#budget').textContent = `${hosted ? 'Everyone here' : 'Your API key'}: $${b.spent.toFixed(2)} of $${b.day.toFixed(2)} used today`; };
@@ -158,7 +160,7 @@ let asking = false;
 $('#ask').onsubmit = async (e) => {
   e.preventDefault(); if (asking || piece?.busy) return; asking = true; $('#problem').textContent = '';
   try {
-    { const w = await api('make', { id: piece?.id, prompt: $('#prompt').value, harness: $('#harness').value, model: $('#model').value, care: $('#care').value, images: pics, ...(withDrawing && drawn() && { drawing: drawing() }) }); $('#prompt').value = ''; pics = []; showPics(); useDrawing(false); open(w); }
+    { const w = await api('make', { id: piece?.id, prompt: $('#prompt').value, harness: $('#harness').value, model: $('#model').value, care: $('#care').value, kind: $('#kind').value, images: pics, ...(withDrawing && drawn() && { drawing: drawing() }) }); $('#prompt').value = ''; pics = []; showPics(); useDrawing(false); open(w); }
   } catch (err) { $('#problem').textContent = err.message; } asking = false;
 };
 tab('draw'); offer(); useDrawing(false);

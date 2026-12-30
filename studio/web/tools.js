@@ -18,6 +18,7 @@ export const TOOLS = [
   tool('read_guide', 'Gives another page of the clay guide.', { page: { type: 'string', enum: ['motion', 'set-light-lens'] } }, ['page']),
 ];
 export const HOW = {
+  shots: 'look({ times: [1, 4, 8, 12] }), up to four moments in one picture, and again for the rest',
   where: 'in this message', pictures: 'Look at each one first.', last: 'If the subject is small or has fine parts, use zoom in compare below.',
   plan: (f) => `measure_picture({ picture: "${f}" }) shows you the picture on a numbered grid in scene units. In a photo it needs the box of the subject.`, list: 'Write a list',
   check: 'compare({ only: "<group names>" }) renders the clay on the same grid and shows you picture, clay, and the outline of the clay over the picture.', zoom: 'compare with zoom: [x0, y0, x1, y1]',

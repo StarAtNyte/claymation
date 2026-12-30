@@ -9,6 +9,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { execFile, execFileSync } from 'node:child_process';
+import { FILMS } from './brief.js';
 import { solo } from './actions.js';
 import { slim, together } from './glb.mjs';
 import { zip } from './zip.mjs';
@@ -39,11 +40,12 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
   // A turn the server did not live to see the end of is not still going, but it can go on.
   for (const w of all()) if (w.turns.at(-1)?.state === 'working') { w.turns.at(-1).state = 'paused'; write(w); }
 
-  function make({ id, prompt = '', harness, model = '', images = [], drawing, care = 'balanced' }) {
+  function make({ id, prompt = '', harness, model = '', images = [], drawing, care = 'balanced', kind = 'loop' }) {
     const h = HARNESSES[harness]; if (!h) throw bad('Choose Claude or Codex.');
     if (!available().find((a) => a.id === harness).installed) throw bad(`${h.name} is not installed on this computer.`);
     if (typeof prompt !== 'string' || typeof model !== 'string' || !/^[\w.:[\]-]{0,80}$/.test(model) || model.startsWith('-')) throw bad('That model name does not look right.');
     if (!['quick', 'balanced', 'careful'].includes(care)) throw bad('Care is quick, balanced or careful.');
+    if (kind !== 'loop' && !Object.hasOwn(FILMS, kind)) throw bad('It makes a loop or a film.');
     prompt = prompt.trim().slice(0, 8000); if (!prompt && !images.length && !drawing) throw bad('Say what to make, or add a picture.');
     if (!Array.isArray(images) || images.length > 4) throw bad('Four pictures at most.');
     if (id && jobs.has(id)) throw bad('It is still working on that one.', 409); if (jobs.size >= 2) throw bad('Two are being made already. Wait for one, or stop it.', 409);
@@ -55,8 +57,8 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
     const files = pictures.map(({ ext, data }, i) => { const f = `${drawing && i === pictures.length - 1 ? 'drawing' : 'picture'}-${n + 1}-${i + 1}.${ext}`; fs.writeFileSync(path.join(dir, f), data); return f; });
     // The other one can take over a piece: it has not heard what went before, but the scene is there to read.
     const paid = pay(harness), session = w.harness === harness ? w.session : undefined, again = Boolean(old && stamp(w.id));
-    const turn = { prompt, images: files, harness, model, care, state: 'working', log: [], at: Date.now(), took: 0 }; w.turns.push(turn); w.harness = harness; w.session = session;
-    turn.text = brief({ prompt, images: files, drawn: drawing ? files.at(-1) : null, skill, render, again, care });
+    const turn = { prompt, images: files, harness, model, care, kind, state: 'working', log: [], at: Date.now(), took: 0 }; w.turns.push(turn); w.harness = harness; w.session = session;
+    turn.text = brief({ prompt, images: files, drawn: drawing ? files.at(-1) : null, skill, render, again, care, kind });
     return begin(w, turn, turn.text, files, paid);
   }
 
@@ -101,7 +103,7 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
   }
 
   const exporting = new Map(), here = pathToFileURL(path.join(import.meta.dirname, 'actions.js')).href;
-  const node = (args, cwd) => new Promise((ok, no) => execFile(process.execPath, args, { cwd, timeout: 300000, maxBuffer: 1 << 24 }, (e, out, err) => (e ? no(bad(err.match(/Error: .*/)?.[0] ?? 'The renderer stopped.', 500)) : ok(out))));
+  const node = (args, cwd) => new Promise((ok, no) => execFile(process.execPath, args, { cwd, timeout: 1200000, maxBuffer: 1 << 24 }, (e, out, err) => (e ? no(bad(err.match(/Error: .*/)?.[0] ?? 'The renderer stopped.', 500)) : ok(out))));
   async function save(id, as, move, name) {
     const dir = folder(id), scene = pathToFileURL(path.join(dir, 'scene.js')).href, made = [], temp = (f) => { made.push(path.join(dir, f)); return f; }, [ext, ...flags] = EXPORTS[as], tag = `.save-${randomBytes(4).toString('hex')}`;
     const shoot = async (act, n) => {
