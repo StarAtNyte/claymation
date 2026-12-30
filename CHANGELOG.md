@@ -7,6 +7,7 @@
 - `match.mjs`: measures a picture on a grid in scene units and checks the clay against it, outline over outline, so that shapes come out right by numbers.
 - `kit.critter()` can sit, and takes colours for the eyes (`iris`), the stripes (`stripe`) and the hollow of the ears (`ear`). The tips of a cat's and a fox's ears lean out now.
 - The studio, on your own machine: `npm run studio`. Draw on the table, or type what you want, with a picture if you have one. Claude Code or Codex makes it with the model you pick, and the clay lands on the canvas to be picked up, thrown about and changed by asking. Pieces can learn more animations, and download as MP4, GIF, see-through WebP and PNG, or GLB with every animation in it.
+- The studio on your own machine can use a Claude API key, with a limit for the day and for one piece: `npm run studio:key`.
 - The studio as a website: `npm run studio:web`, or a fork on Vercel. Visitors use their own Claude or OpenAI API key and pick the model, and everything else happens in their browser.
 - In the studio's Instant clay, lines come in any thickness, and faces can be turned off. In code that is `width` on a stroke, `face: false` on a creature, and `d.wearFace(false)`.
 - The README shows the version on npm and whether the tests pass. The site draws these pictures again whenever it is published, and every 6 hours.

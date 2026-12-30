@@ -36,6 +36,7 @@
   "scripts": {
     "setup": "npm install --prefix skills/claymation",
     "studio": "node studio/server.mjs",
+    "studio:key": "node studio/purse.mjs",
     "studio:web": "npm install --prefix studio/web --no-audit --no-fund && node studio/web/build.mjs out/web --serve",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs",
     "types": "tsc -p types/tsconfig.json",

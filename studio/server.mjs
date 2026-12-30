@@ -12,6 +12,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { solo } from './actions.js';
 import { slim, together } from './glb.mjs';
 import { zip } from './zip.mjs';
+import { purse as own } from './purse.mjs';
 import { GO_ON, HARNESSES, available, brief, run } from './harness.mjs';
 
 const repo = path.resolve(import.meta.dirname, '..'), skill = path.join(repo, 'skills/claymation'), render = path.join(skill, 'scripts/render.mjs');
@@ -21,7 +22,7 @@ const EXPORTS = { mp4: ['mp4', '--mp4'], gif: ['gif', '--gif', '--width', '640']
 const NAMES = { mp4: 'video', gif: 'animation', sticker: 'see-through', png: 'picture', cutout: 'see-through', glb: '3d-model', light: '3d-model-light' };
 const ID = /^[a-z0-9]{20}$/;
 
-export async function studio({ port = 5178, works = path.join(repo, 'out/studio'), site = path.join(repo, 'out/.studio-site'), start = run } = {}) {
+export async function studio({ port = 5178, works = path.join(repo, 'out/studio'), site = path.join(repo, 'out/.studio-site'), start = run, purse = own() } = {}) {
   fs.rmSync(site, { recursive: true, force: true }); fs.mkdirSync(works, { recursive: true });
   execFileSync(process.execPath, [path.join(repo, 'site/build.mjs'), site], { stdio: 'ignore' });
   // The table and the film card are the front page's own, so they are taken from it rather than kept twice.
@@ -53,10 +54,10 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
     fs.mkdirSync(dir, { recursive: true }); if (!old) fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}\n');
     const files = pictures.map(({ ext, data }, i) => { const f = `${drawing && i === pictures.length - 1 ? 'drawing' : 'picture'}-${n + 1}-${i + 1}.${ext}`; fs.writeFileSync(path.join(dir, f), data); return f; });
     // The other one can take over a piece: it has not heard what went before, but the scene is there to read.
-    const session = w.harness === harness ? w.session : undefined, again = Boolean(old && stamp(w.id));
+    const paid = pay(harness), session = w.harness === harness ? w.session : undefined, again = Boolean(old && stamp(w.id));
     const turn = { prompt, images: files, harness, model, care, state: 'working', log: [], at: Date.now(), took: 0 }; w.turns.push(turn); w.harness = harness; w.session = session;
     turn.text = brief({ prompt, images: files, drawn: drawing ? files.at(-1) : null, skill, render, again, care });
-    return begin(w, turn, turn.text, files);
+    return begin(w, turn, turn.text, files, paid);
   }
 
   // A pause ends the agent and keeps its talk, so it costs nothing while it waits, however long that is.
@@ -65,23 +66,26 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
     return begin(w, turn, w.session ? GO_ON : turn.text ?? turn.prompt, w.session ? [] : turn.images);
   }
 
-  function begin(w, turn, text, files) {
+  // With a key of your own, a piece may only start while there is money left for today.
+  const pay = (harness) => { if (harness !== 'claude' || !purse.has()) return null; try { return purse.take(); } catch (e) { throw bad(e.message, 409); } };
+
+  function begin(w, turn, text, files, paid = pay(turn.harness)) {
     const { harness, model } = turn, dir = folder(w.id), session = w.session, since = Date.now(); turn.state = 'working'; turn.since = since; write(w);
 
     const job = { heard: new Set() }; jobs.set(w.id, job); let seen = stamp(w.id);
     const tell = (m) => { for (const f of job.heard) f(m); };
     const look = () => { const s = stamp(w.id); if (s && s !== seen) { seen = s; tell({ kind: 'scene', scene: s }); } };
     const watch = setInterval(look, 700);
-    const child = start(harness, { cwd: dir, text, model, care: turn.care, session, skill, render, images: files }, (m) => {
+    const child = start(harness, { cwd: dir, text, model, care: turn.care, session, skill, render, images: files, ...(paid && { purse: paid }) }, (m) => {
       if (m.kind === 'session') { w.session = m.id; return write(w); }
       if (m.kind === 'live') { job.live = m; return tell(m); }
       const line = { kind: m.kind, text: m.text, detail: m.detail || undefined, at: Date.now() }; job.live = null; turn.log.push(line); write(w); tell(line);
     });
     job.stop = (why) => { job.why = why; child.stop(); };
     child.done.then((end) => {
-      clearInterval(watch); look();
+      clearInterval(watch); look(); paid?.done(end.cost);
       if (end.kind === 'end' && !seen) end = { kind: 'error', text: 'It finished without making a scene. Try saying it another way.' };
-      turn.state = { end: 'done', stopped: job.why ?? 'stopped', error: 'failed' }[end.kind]; if (end.kind === 'error') turn.error = end.text.slice(0, 600); if (end.cost) turn.cost = end.cost; turn.took = (turn.took ?? 0) + Date.now() - since;
+      turn.state = { end: 'done', stopped: job.why ?? 'stopped', error: 'failed' }[end.kind]; if (end.kind === 'error') turn.error = end.text.slice(0, 600); if (end.cost) turn.cost = (turn.cost ?? 0) + end.cost; turn.took = (turn.took ?? 0) + Date.now() - since;
       write(w); jobs.delete(w.id); tell({ kind: 'over', work: view(w) });
     });
     return view(w);
@@ -116,6 +120,7 @@ export async function studio({ port = 5178, works = path.join(repo, 'out/studio'
     const [, , what, id, act] = url.pathname.split('/'), post = q.method === 'POST';
     if (post && q.headers['x-studio'] !== '1') throw bad('Not from this page.', 403);           // a header no other site can send here without being asked first
     if (what === 'harnesses') return json(r, available());
+    if (what === 'budget') return json(r, purse.view());
     if (what === 'make' && post) return json(r, make(await body(q)));
     if (what !== 'works') throw bad('Not here.', 404);
     if (!id) return json(r, all().map(view));
@@ -177,5 +182,5 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   const s = await studio({ port: Number(process.env.PORT) || 5178 }).catch((e) => { console.error(e.code === 'EADDRINUSE' ? 'Something is already on that port. Try PORT=5200 npm run studio' : e.message); process.exit(1); });
   console.log(`The studio is open at ${s.address}`);
   for (const h of available()) console.log(`  ${h.name}: ${h.installed ? 'ready' : 'not installed'}`);
-  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { s.close(); process.exit(0); });
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { s.close(); setTimeout(() => process.exit(0), 1500).unref(); });      // time for a piece that is stopped to say what it cost
 }

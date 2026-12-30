@@ -31,6 +31,18 @@ function doing({ command = '', file = '', about = '' }) {
   if (/SKILL\.md|references\/|skills\/claymation/.test(file + command)) return step('Reading the clay guide');
   return step(about || (file ? `Opening ${path.basename(file)}` : command ? 'Running a command' : 'Working'));
 }
+// What a talk with Claude has come to so far, for one that is stopped before it can say so itself. Dollars for a million
+// tokens in and out, on the high side, as this is for keeping within a limit.
+const PRICES = { opus: [5, 25], sonnet: [3, 15], haiku: [1, 5], fable: [10, 50] };
+function count(was, e) {
+  if (e.message?.model) was.model = e.message.model;
+  const [i, o] = PRICES[Object.keys(PRICES).find((k) => was.model?.includes(k))] ?? PRICES.fable, u = e.type === 'message_start' ? e.message?.usage : e.usage;
+  if (e.type === 'message_start') { was.paid = was.cost ?? 0; was.wrote = 0; was.put = (((u?.input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0) * 2 + (u?.cache_read_input_tokens ?? 0) * 0.1) * i) / 1e6; }
+  if (e.type === 'content_block_delta') was.wrote = (was.wrote ?? 0) + (e.delta?.partial_json ?? e.delta?.text ?? e.delta?.thinking ?? '').length / 3;
+  if (e.type === 'message_delta' && u?.output_tokens) was.wrote = u.output_tokens;
+  if (was.put !== undefined) was.cost = was.paid + was.put + (Math.max(was.wrote ?? 0, e.type === 'message_delta' ? 0 : was.thought ?? 0) * o) / 1e6;
+  if (e.type === 'message_delta' || e.type === 'message_start') was.thought = 0;
+}
 const plain = (c) => (typeof c === 'string' ? c : (c ?? []).map((x) => x.text ?? '').join(' ')).trim();
 
 // What a command answered: the end of it, where the numbers are.
@@ -46,11 +58,12 @@ export const HARNESSES = {
     name: 'Claude', bin: 'claude',
     models: () => [{ id: 'opus', name: 'Opus' }, { id: 'sonnet', name: 'Sonnet' }, { id: 'haiku', name: 'Haiku' }, { id: 'fable', name: 'Fable' }],
     // It may read, write files and run the clay renderer. Anything else that would need a yes is refused, as nobody is there to give it.
-    args: ({ model, session, skill, render, care }) => ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--permission-mode', 'acceptEdits', '--strict-mcp-config', '--settings', '{"showThinkingSummaries":true}', '--tools', 'Read,Write,Edit,Glob,Grep,Bash', '--effort', EFFORT[care] ?? 'medium', '--add-dir', skill,
+    args: ({ model, session, skill, render, care, purse }) => ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--permission-mode', 'acceptEdits', '--strict-mcp-config', '--settings', JSON.stringify({ showThinkingSummaries: true, ...(purse && { apiKeyHelper: `cat '${purse.key.replaceAll("'", "'\\''")}'` }) }), ...(purse ? ['--max-budget-usd', String(purse.most)] : []), '--tools', 'Read,Write,Edit,Glob,Grep,Bash', '--effort', EFFORT[care] ?? 'medium', '--add-dir', skill,
       '--allowedTools', `Read,Write,Edit,Glob,Grep,Bash(node ${render} *),Bash(node ${path.join(path.dirname(render), 'match.mjs')} *)`, ...(model ? ['--model', model] : []), ...(session ? ['--resume', session] : [])],
     read(e, was = {}) {
       // Thinking and writing a whole scene take the longest and are only reported when they are over. These are the parts as they come.
       if (e.type === 'stream_event') {
+        count(was, e.event ?? {});
         const { type, content_block: b, delta } = e.event ?? {};
         if (type === 'content_block_start') { was.lines = 0; was.writes = b?.type === 'tool_use' && /^(Write|Edit)$/.test(b.name); if (b?.type === 'thinking') was.since = Date.now(); return b?.type === 'thinking' ? [thinking()] : was.writes ? [{ kind: 'live', text: 'Writing the scene' }] : []; }
         if (type === 'content_block_delta' && was.writes && delta?.partial_json) { const n = was.lines; was.lines += delta.partial_json.split('\\n').length - 1; return Math.floor(was.lines / 10) > Math.floor(n / 10) ? [{ kind: 'live', text: `Writing the scene, ${was.lines} lines` }] : []; }
@@ -58,11 +71,11 @@ export const HARNESSES = {
       }
       if (e.type === 'user') return (Array.isArray(e.message?.content) ? e.message.content : []).filter((c) => c.type === 'tool_result').flatMap((c) => (c.is_error ? [{ kind: 'trouble', text: plain(c.content).slice(0, 600) }] : was.runs?.has(c.tool_use_id) ? gave(plain(c.content)) : []));
       if (e.type === 'system' && e.subtype === 'init') return [{ kind: 'session', id: e.session_id }, ...(e.model ? [{ kind: 'note', text: `Started with ${e.model}` }] : [])];
-      if (e.type === 'system' && e.subtype === 'thinking_tokens') return [thinking(e.estimated_tokens)];
+      if (e.type === 'system' && e.subtype === 'thinking_tokens') { was.thought = e.estimated_tokens; return [thinking(e.estimated_tokens)]; }
       if (e.type === 'system' && e.subtype === 'status' && e.status === 'requesting') return [{ kind: 'live', text: 'Waiting for Claude to answer' }];
       if (e.type === 'system' && e.subtype === 'api_retry') return [{ kind: 'note', text: 'Claude could not be reached or is busy. Trying again.' }];
       if (e.type === 'assistant') return (e.message?.content ?? []).flatMap((c) => (c.type === 'text' && c.text.trim() ? [said(c.text.trim())] : c.type === 'thinking' ? thought(was.since ?? Date.now(), c.thinking) : c.type === 'tool_use' ? [use(c, was)] : []));
-      if (e.type === 'result') return [e.is_error ? { kind: 'error', text: String(e.result || e.errors?.join(' ') || 'Claude stopped with an error.') } : { kind: 'end', cost: e.total_cost_usd }, ...(e.usage && !e.is_error ? [{ kind: 'note', text: `Finished: ${spent((e.usage.input_tokens ?? 0) + (e.usage.cache_read_input_tokens ?? 0) + (e.usage.cache_creation_input_tokens ?? 0), e.usage.output_tokens ?? 0)}` }] : [])];
+      if (e.type === 'result') return [e.subtype === 'error_max_budget_usd' ? { kind: 'error', cost: e.total_cost_usd, text: 'It reached the most you let one piece cost, or what was left for today. What it made so far is kept.' } : e.is_error ? { kind: 'error', cost: e.total_cost_usd, text: String(e.result || e.errors?.join(' ') || 'Claude stopped with an error.') } : { kind: 'end', cost: e.total_cost_usd }, ...(e.usage && !e.is_error ? [{ kind: 'note', text: `Finished: ${spent((e.usage.input_tokens ?? 0) + (e.usage.cache_read_input_tokens ?? 0) + (e.usage.cache_creation_input_tokens ?? 0), e.usage.output_tokens ?? 0)}` }] : [])];
       return [];
     },
   },
@@ -111,15 +124,15 @@ export const GO_ON = 'The user paused you and now wants you to go on. Look at wh
 // Runs one turn. on() hears { kind: 'session' | 'say' | 'step' | 'trouble' | 'live', ... }: live is what it is doing this
 // moment and is not kept. Returns { stop, done }.
 export function run(id, { cwd, text, ...options }, on) {
-  const h = HARNESSES[id], child = spawn(h.bin, h.args(options), { cwd, env: cleanEnv(), detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
+  const h = HARNESSES[id], child = spawn(h.bin, h.args(options), { cwd, env: options.purse ? { ...cleanEnv(), ANTHROPIC_API_KEY: undefined, ANTHROPIC_AUTH_TOKEN: undefined } : cleanEnv(), detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
   const was = {}; let rest = '', errors = '', ended = null, stopped = false;
   const hear = (line) => { let e; try { e = JSON.parse(line); } catch { return; } for (const m of h.read(e, was)) { if (m.kind === 'end' || m.kind === 'error') ended = m; else on(m); } };
   child.stdout.setEncoding('utf8').on('data', (d) => { rest += d; const lines = rest.split('\n'); rest = lines.pop(); lines.forEach(hear); });
   child.stderr.setEncoding('utf8').on('data', (d) => { errors = (errors + d).slice(-2000); });
   child.stdin.on('error', () => {}); child.stdin.end(text);
   const done = new Promise((ok) => {
-    child.on('error', (e) => ok({ kind: 'error', text: `Could not start ${h.name}: ${e.message}` }));
-    child.on('close', (code) => { if (rest) hear(rest); ok(stopped ? { kind: 'stopped' } : ended ?? (code === 0 ? { kind: 'end' } : { kind: 'error', text: errors.trim().split('\n').slice(-3).join(' ') || `${h.name} stopped (${code}).` })); });
+    child.on('error', (e) => ok({ kind: 'error', text: `Could not start ${h.name}: ${e.message}`, cost: 0 }));
+    child.on('close', (code) => { if (rest) hear(rest); ok(stopped ? { kind: 'stopped', cost: ended?.cost ?? was.cost ?? 0 } : ended ?? (code === 0 ? { kind: 'end' } : { kind: 'error', text: errors.trim().split('\n').slice(-3).join(' ') || `${h.name} stopped (${code}).`, cost: was.cost ?? 0 })); });
   });
   const stop = () => { stopped = true; try { process.kill(process.platform === 'win32' ? child.pid : -child.pid, 'SIGTERM'); } catch { child.kill(); } };
   return { stop, done };

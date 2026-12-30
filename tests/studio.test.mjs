@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { HARNESSES, brief, cleanEnv, codexModels } from '../studio/harness.mjs';
+import { purse } from '../studio/purse.mjs';
 import { studio } from '../studio/server.mjs';
 import { findChrome, launch, circle, wait } from './chrome.mjs';
 
@@ -21,14 +22,14 @@ export function build({ THREE, kit, scene, camera, aspect }) {
   const ball = new THREE.Group(); ball.name = 'ball'; ball.add(kit.piece(kit.sd.sphere(0, 0.4, 0, 0.4), [-0.5, -0.1, -0.5, 0.5, 0.9, 0.5], ${color})); scene.add(ball);
   return { resize: fit, update(t) { ball.rotation.y = t * Math.PI; }, actions: { hop(t) { ball.position.y = Math.sin(t * Math.PI); } } };
 }\n`;
-const turns = [];
+const turns = [], money = purse(path.join(tmp, 'purse'));         // never the key of whoever runs the tests
 const start = (id, options, on) => {
   let end; const done = new Promise((r) => { end = r; }), turn = { id, options, end, on }; turns.push(turn);
   on({ kind: 'session', id: 'abc' }); on({ kind: 'step', text: 'Shaping the clay' }); on({ kind: 'say', text: 'Having a look.' });
   if (!/slow/.test(options.text)) setTimeout(() => { fs.writeFileSync(path.join(options.cwd, 'scene.js'), scene(turns.length > 1 ? '0x3b84cc' : '0xdb3f28')); on({ kind: 'say', text: 'A ball of clay.' }); end({ kind: 'end' }); }, 300);
   return { done, stop: () => end({ kind: 'stopped' }) };
 };
-const s = await studio({ port: 0, works: path.join(tmp, 'works'), site: path.join(tmp, 'site'), start }), at = s.address;
+const s = await studio({ port: 0, works: path.join(tmp, 'works'), site: path.join(tmp, 'site'), start, purse: money }), at = s.address;
 let browser; after(() => { browser?.close(); s.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
 const post = (where, data, headers = {}) => fetch(`${at}api/${where}`, { method: 'POST', headers: { 'x-studio': '1', ...headers }, body: JSON.stringify(data) });
 const settled = async (id) => { for (let i = 0; i < 100; i++) { const w = await fetch(`${at}api/works/${id}`).then((r) => r.json()); if (!w.busy) return w; await wait(50); } throw new Error('still busy'); };
@@ -62,6 +63,21 @@ test('what they say while they work becomes a few plain words', () => {
   const home = path.join(tmp, 'codex'); fs.mkdirSync(home); fs.writeFileSync(path.join(home, 'models_cache.json'), JSON.stringify({ models: [{ slug: 'a', display_name: 'A', visibility: 'list' }, { slug: 'b', visibility: 'hide' }] }));
   assert.deepEqual(codexModels(home), [{ id: 'a', name: 'A' }]); assert.deepEqual(codexModels('/nowhere'), []);
   assert.match(brief({ prompt: 'a cat', images: ['picture-1-1.jpg'], skill: '/s', render: '/r' }), /a cat[\s\S]*picture-1-1\.jpg/);
+});
+
+test('a key of your own is kept to yourself, and the day has a limit', () => {
+  let now = new Date(2026, 0, 5, 12); const dir = path.join(tmp, 'own'), p = purse(dir, () => now), key = `sk-ant-${'x'.repeat(30)}`; assert.equal(p.view(), null); assert.throws(() => p.keep('hello')); p.keep(key);
+  assert.equal(fs.statSync(p.file).mode & 0o777, 0o600); assert.equal(fs.readFileSync(p.file, 'utf8'), key); p.limit({ day: 5, piece: 2 }); assert.throws(() => p.limit({ day: NaN }));
+  const a = p.take(), b = p.take(), c = p.take(); assert.deepEqual([a.most, b.most, c.most], [2, 2, 1], 'two at once cannot spend the same dollar'); assert.throws(() => p.take(), /set aside/); assert.equal(purse(dir, () => now).spent(), 5, 'one that is cut off still counts');
+  a.done(0.5); a.done(0); b.done(); c.done(1); assert.equal(p.view().spent, 3.5); p.take().done(1.5); assert.throws(() => p.take(), /used up/); now = new Date(2026, 0, 6, 0, 1); assert.equal(p.take().most, 2, 'the next day starts afresh');
+  const args = HARNESSES.claude.args({ skill: '/s', render: '/r', purse: { key: "/it's/key", most: 1.5 } }), set = JSON.parse(args[args.indexOf('--settings') + 1]); assert.equal(set.apiKeyHelper, "cat '/it'\\''s/key'"); assert.equal(args[args.indexOf('--max-budget-usd') + 1], '1.5'); assert.ok(!HARNESSES.claude.args({ skill: '/s', render: '/r' }).includes('--max-budget-usd'));
+  const was = {}, say = (event) => HARNESSES.claude.read({ type: 'stream_event', event }, was); say({ type: 'message_start', message: { model: 'claude-opus-5-6', usage: { input_tokens: 1e5 } } }); say({ type: 'message_delta', usage: { output_tokens: 1e4 } }); assert.ok(Math.abs(was.cost - 0.75) < 1e-9, 'one that is stopped has a cost too');
+  assert.equal(HARNESSES.claude.read({ type: 'result', subtype: 'error_max_budget_usd', is_error: true, total_cost_usd: 2 })[0].cost, 2);
+});
+
+test('a piece is not started once the day is used up', async () => {
+  money.keep(`sk-ant-${'y'.repeat(30)}`); money.limit({ day: 1, piece: 1 }); const h = money.take(); h.done(1); const before = turns.length, r = await post('make', { prompt: 'too much', harness: 'claude' });
+  assert.equal(r.status, 409); assert.match((await r.json()).error, /limit of \$1\.00 is used up/); assert.equal(turns.length, before); assert.deepEqual(await fetch(`${at}api/budget`).then((x) => x.json()), { spent: 1, day: 1, piece: 1 }); money.forget(); assert.equal(await fetch(`${at}api/budget`).then((x) => x.json()), null);
 });
 
 test('only its own page may give it orders', async () => {

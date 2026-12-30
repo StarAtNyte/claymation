@@ -109,7 +109,7 @@ function follow(w) {
   events?.close(); heard = Date.now(); events = listen(w.id, (m) => {
     heard = Date.now(); if (m.kind === 'ping') return;
     if (m.kind === 'now' || m.kind === 'over') piece = m.work; else if (m.kind === 'scene') Object.assign(piece, m, { kind: undefined }); else if (m.kind === 'live') { live = m.text; const at = $('#talk .doing'); if (at) { at.textContent = live; return; } } else { live = ''; piece.turns.at(-1).log.push(m); }
-    if (m.kind === 'over') { events.close(); if (!frame && !$('#frame .next')) wait(piece.scene ? 'This version did not come out. Tell it what you see.' : 'Nothing was made this time'); } play(piece); talk();
+    if (m.kind === 'over') { events.close(); showBudget(); if (!frame && !$('#frame .next')) wait(piece.scene ? 'This version did not come out. Tell it what you see.' : 'Nothing was made this time'); } play(piece); talk();
   });
 }
 // The studio says something every few seconds. When it goes quiet the line is dead, and the page asks how things stand
@@ -147,10 +147,12 @@ $('#mine').onclick = () => useDrawing(!withDrawing); setInterval(() => { offer()
 
 // ---- who makes it
 function models() { const id = $('#harness').value, list = maker(id)?.models ?? []; $('#model').replaceChildren(new Option('Default', ''), ...list.map((m) => new Option(m.name, m.id))); $('#model').value = kept(`model-${id}`); if ($('#model').selectedIndex < 0) $('#model').value = ''; }
-$('#harness').onchange = () => { keepIn('harness', $('#harness').value); models(); hosted?.showKey(); }; $('#model').onchange = () => keepIn(`model-${$('#harness').value}`, $('#model').value);
+$('#harness').onchange = () => { keepIn('harness', $('#harness').value); models(); hosted?.showKey(); showBudget(); }; $('#model').onchange = () => keepIn(`model-${$('#harness').value}`, $('#model').value);
 hosted?.keys($, { changed: async () => { makers = await api('harnesses'); models(); }, who: () => $('#harness').value });
 if (kept('care')) $('#care').value = kept('care'); $('#care').onchange = () => keepIn('care', $('#care').value);
 $('#prompt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$('#make').hidden) $('#ask').requestSubmit(); } };
+// With a key of your own on this computer: what today has come to.
+const showBudget = async () => { const b = !hosted && $('#harness').value === 'claude' ? await api('budget').catch(() => null) : null; $('#budget').hidden = !b; if (b) $('#budget').textContent = `Your API key: $${b.spent.toFixed(2)} of $${b.day.toFixed(2)} used today`; };
 let asking = false;
 $('#ask').onsubmit = async (e) => {
   e.preventDefault(); if (asking || piece?.busy) return; asking = true; $('#problem').textContent = '';
@@ -161,7 +163,7 @@ $('#ask').onsubmit = async (e) => {
 tab('draw'); offer(); useDrawing(false);
 makers = await api('harnesses').catch((e) => { $('#problem').textContent = e.message; return []; });
 $('#harness').replaceChildren(...makers.map((m) => Object.assign(new Option(m.installed ? m.name : `${m.name} (not installed)`, m.id), { disabled: !m.installed })));
-$('#harness').value = makers.find((m) => m.installed && m.id === kept('harness'))?.id ?? makers.find((m) => m.installed)?.id ?? ''; models(); hosted?.showKey();
+$('#harness').value = makers.find((m) => m.installed && m.id === kept('harness'))?.id ?? makers.find((m) => m.installed)?.id ?? ''; models(); hosted?.showKey(); showBudget();
 if (makers.length && !makers.some((m) => m.installed)) { $('#problem').textContent = 'Install Claude Code or Codex to make things here. Drawing works without them.'; $('#make').disabled = true; }
 const busy = (await api('works').catch(() => [])).find((w) => w.busy); if (busy) open(busy); else talk();
 window.studio = { get piece() { return piece; }, get frame() { return frame; } };
