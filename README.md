@@ -8,6 +8,8 @@
 
 <p align="center"><img src="gallery/studio/raya-dance.webp" width="480" alt="Raya, an orange clay creature in goggles, dances with a stylus in one hand"></p>
 
+<p align="center"><img src="gallery/studio/film.webp" width="640" alt="A clay film: a snail and a small blue bird both want the last strawberry, tug at it until it pops in two, and share it"><br><em>"A snail wants the last strawberry, but a small bird has seen it too. In the end they share it."</em> A film of 15 seconds.</p>
+
 | | |
 | --- | --- |
 | <img src="gallery/studio/robot.webp" width="420" alt="A round yellow clay robot waters a sunflower from a red can"><br>*"A round robot watering a sunflower"*, then *"Make the robot yellow"* | <img src="gallery/studio/cat.webp" width="420" alt="A tabby clay cat with a red scarf sits on a round mat"><br>*"Make my cat in clay, sitting like this"*, with a photo, then *"Give it a small red scarf"* |
@@ -37,7 +39,7 @@ For something more careful, go to **Sketch**. Draw it with brushes, fill and sha
 
 - **Clay from a picture.** The picture is measured on a grid, and the clay's outline is checked against it, so shapes come out right by numbers.
 - **The studio.** Pick the model, watch the log, pause, stop, and change a piece by asking.
-- **Films.** Set *Make* to a film of 15 or 30 seconds and say what happens. It is told in several shots with a camera of its own, and downloads as a video.
+- **Films.** Set *Make* to a film of 15 or 30 seconds and say what happens. It is told in several shots with a camera of its own, and downloads as a video. The *Films* tab has some to watch, and to start your own from.
 - **Animations on request.** Ask for a wave, a jump or a dance, and each one is kept.
 - **Downloads.** MP4, GIF, see-through WebP and PNG, GLB with every animation in it, the scene's code, or all of it as a ZIP.
 - **A hosted version** with no server behind it. Your key goes from the page straight to Anthropic or OpenAI. It is kept for the tab only, unless you ask the browser to remember it. Pieces stay in your browser.

@@ -13,12 +13,15 @@ let live = '', logs = kept('logs') !== '0', skew = 0, piece = null, events = nul
 // ---- the canvas: the drawing table, or the clay that was made
 let act = '';                                         // the animation that is playing: '' is the scene's own loop
 let on = 'draw', paper = 'draw';                     // the tab in view, and the last one you can draw on
+// Among the films a film is what you are likely to want, unless you chose for yourself.
+let leant = false;
+function lean(on) { const k = $('#kind'); if (on && !piece && k.value === 'loop') { k.value = 'short'; leant = true; } else if (!on && leant) { if (!piece) k.value = 'loop'; leant = false; } else return; if (!piece) talk(); }
 function tab(name) {
-  on = name; if (name !== 'clay') paper = name; $('#clay').hidden = name !== 'clay'; $('#sketch-tab').hidden = name !== 'sketch'; $('#table').inert = name !== 'draw';
-  for (const [id, n] of [['#tabSketch', 'sketch'], ['#tabDraw', 'draw'], ['#tabClay', 'clay']]) $(id).setAttribute('aria-selected', String(n === name));
+  on = name; if (name === 'draw' || name === 'sketch') paper = name; $('#films').hidden = name !== 'films'; if (name === 'films') showFilms(); lean(name === 'films'); if (name !== 'films') for (const v of document.querySelectorAll('#films video')) v.pause(); $('#clay').hidden = name !== 'clay'; $('#sketch-tab').hidden = name !== 'sketch'; $('#table').inert = name !== 'draw';
+  for (const [id, n] of [['#tabSketch', 'sketch'], ['#tabDraw', 'draw'], ['#tabClay', 'clay'], ['#tabFilms', 'films']]) $(id).setAttribute('aria-selected', String(n === name));
   if (name === 'draw') window.draw?.stage.play(); else window.draw?.stage.pause();
 }
-$('#tabSketch').onclick = () => { tab('sketch'); offer(); }; $('#tabDraw').onclick = () => { tab('draw'); offer(); }; $('#tabClay').onclick = () => tab('clay');
+$('#tabSketch').onclick = () => { tab('sketch'); offer(); }; $('#tabDraw').onclick = () => { tab('draw'); offer(); }; $('#tabClay').onclick = () => tab('clay'); $('#tabFilms').onclick = () => tab('films');
 const wait = (text) => { $('#wait').hidden = !text; if (text) $('#waitSay').textContent = text; };
 // A new version is built out of sight and takes the old one's place once it stands. One that does not build is left out.
 function play(w) {
@@ -54,6 +57,26 @@ for (const b of document.querySelectorAll('[data-as]')) b.onclick = async () => 
   try { const { url, name } = await api(`works/${piece.id}/export`, { as: b.dataset.as, act }); make('a', { href: url, download: name }).click(); } catch (e) { $('#problem').textContent = e.message; }
   b.ariaDisabled = null; say.textContent = was;
 };
+
+// ---- films that are there to watch: one made in this studio, and those that come with claymation
+const FILMS = [
+  ['/studio/films/strawberry', 'The last strawberry', 'A snail wants the last strawberry, but a small bird has seen it too. In the end they share it.', 'short'],
+  ['/showcase/media/pad-hop', 'Pad Hop', 'A frog crosses an endless pond by hopping onto drifting lily pads.'],
+  ['/showcase/media/race', 'Snail against turtle', 'A snail racing a turtle across a garden path, 5 second loop.'],
+  ['/showcase/media/lily-pond', 'Lily pond', 'A frog hopping between lily pads on a little clay pond, stop-motion, seamless loop.'],
+  ['/showcase/media/balloon-hill', 'Balloon island', 'A hot-air balloon bobbing beside a little floating clay island with a cottage and a tree, birds and clouds drifting by. Loops.'],
+  ['/showcase/media/breakfast', 'Breakfast', 'A clay breakfast on a wooden table: fried egg on toast, strawberries, a mug of coffee with steam, jam and daisies.'],
+  ['/showcase/media/balloons', 'Balloon festival', 'A hot air balloon festival over hills, wide 16:9 loop.'],
+  ['/showcase/media/ramen', 'Ramen', 'A bowl of ramen with steam, chopsticks lifting noodles, 3 second loop.'],
+];
+function showFilms() {
+  if ($('#reel').children.length) return;
+  $('#reel').append(...FILMS.map(([file, name, words, kind = 'loop'], i) => {
+    const film = make('video', { src: `${file}.mp4`, poster: `${file}.jpg`, controls: true, loop: true, muted: true, playsInline: true, preload: 'none', ariaLabel: name }); film.onplay = () => { for (const v of document.querySelectorAll('#films video')) if (v !== film) v.pause(); };
+    return make('article', {}, film, make('h3', { textContent: name }), make('p', { textContent: `“${words}”` }), make('p', { className: 'by', textContent: i ? 'From claymation, by fournarin' : 'Made in this studio, 15 seconds' }),
+      make('button', { type: 'button', className: 'add', textContent: 'Make one like this', onclick: () => { if (piece?.busy) return; if (piece) $('#fresh').click(); $('#prompt').value = words; $('#kind').value = kind; leant = false; $('#prompt').focus(); } }));
+  }));
+}
 
 // ---- the talk: what was asked and what happened, or the shelf of earlier pieces
 const maker = (id) => makers.find((m) => m.id === id), modelName = (t) => maker(t.harness)?.models.find((m) => m.id === t.model)?.name ?? t.model;
@@ -148,11 +171,11 @@ addEventListener('sketched', () => { if (paper === 'sketch') { offer(); useDrawi
 $('#mine').onclick = () => useDrawing(!withDrawing); setInterval(() => { offer(); if (on !== 'draw') window.draw?.stage.pause(); }, 500);
 
 // ---- who makes it
-function models() { const id = $('#harness').value, list = maker(id)?.models ?? []; $('#model').replaceChildren(new Option('Default', ''), ...list.map((m) => new Option(m.name, m.id))); $('#model').value = kept(`model-${id}`); if ($('#model').selectedIndex < 0) $('#model').value = ''; }
+function models() { const id = $('#harness').value, list = maker(id)?.models ?? []; $('#model').replaceChildren(new Option('Default', ''), ...list.map((m) => new Option(m.name, m.id))); $('#model').value = house ? '' : kept(`model-${id}`); if ($('#model').selectedIndex < 0) $('#model').value = ''; }
 $('#harness').onchange = () => { keepIn('harness', $('#harness').value); models(); hosted?.showKey(); showBudget(); }; $('#model').onchange = () => keepIn(`model-${$('#harness').value}`, $('#model').value);
 hosted?.keys($, { changed: async () => { makers = await api('harnesses'); models(); }, who: () => $('#harness').value });
 if (kept('care')) $('#care').value = kept('care'); $('#care').onchange = () => keepIn('care', $('#care').value);
-$('#kind').onchange = () => { if (!piece) talk(); };
+$('#kind').onchange = () => { leant = false; if (!piece) talk(); };
 $('#prompt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$('#make').hidden) $('#ask').requestSubmit(); } };
 // With a key of your own on this computer: what today has come to.
 const showBudget = async () => { const b = $('#harness').value === 'claude' ? await api('budget').catch(() => null) : null; $('#budget').hidden = !b; if (b) $('#budget').textContent = `${hosted ? 'Everyone here' : 'Your API key'}: $${b.spent.toFixed(2)} of $${b.day.toFixed(2)} used today`; };

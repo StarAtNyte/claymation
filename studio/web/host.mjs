@@ -10,7 +10,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { PRICES, count, purse as own } from '../purse.mjs';
 
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', txt: 'text/plain' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', txt: 'text/plain' };
 const MODEL = /^claude-(opus|sonnet|haiku)-[\w-]{1,40}$/, KEEP = ['model', 'max_tokens', 'messages', 'system', 'tools', 'thinking', 'output_config', 'cache_control', 'stream', 'fallbacks'], BETAS = ['server-side-fallback-2026-07-01', 'thinking-token-count-2026-05-13'];
 const no = (message, status = 400) => Object.assign(new Error(message), { status });
 
@@ -62,6 +62,10 @@ export async function host(out, { base = '/', address = '127.0.0.1', port = 0, f
       if (q.method !== 'GET' && q.method !== 'HEAD') throw no('Not here.', 405); const f = path.join(out, at.endsWith('/') ? `${at}index.html` : at), type = TYPES[path.extname(f).slice(1)], head = {};
       if (!f.startsWith(out + path.sep) || !type || !fs.existsSync(f) || !fs.statSync(f).isFile()) throw no('Not here.', 404);
       for (const h of headers) if (new RegExp(`^${h.source}$`).test(at)) for (const { key: k, value } of h.headers) head[k.toLowerCase()] = value;
+      // Safari plays a video only from a host that can hand out a part of it.
+      const size = fs.statSync(f).size, [, a, b] = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? '') ?? [], end = Math.min(b ? Number(b) : size, size - 1);
+      if (type === 'video/mp4') head['accept-ranges'] = 'bytes';
+      if (type === 'video/mp4' && a && Number(a) <= end) { r.writeHead(206, { 'content-type': type, 'cache-control': 'no-cache', ...head, 'content-range': `bytes ${a}-${end}/${size}`, 'content-length': end - a + 1 }); return void (q.method === 'HEAD' ? r.end() : fs.createReadStream(f, { start: Number(a), end }).pipe(r)); }
       r.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache', ...head }); if (q.method === 'HEAD') r.end(); else fs.createReadStream(f).pipe(r);
     } catch (e) { if (!e.status && e.name !== 'AbortError') console.error(e.message); if (r.headersSent) return r.end(); json(r, { type: 'error', error: { type: 'studio', message: e.status ? e.message : 'Claude could not be reached from this computer.' } }, e.status ?? 502); }
   });

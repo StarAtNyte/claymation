@@ -14,6 +14,7 @@
       <button type="button" role="tab" id="tabDraw" aria-selected="true" aria-controls="table">Instant clay</button>
       <button type="button" role="tab" id="tabSketch" aria-selected="false" aria-controls="sketch-tab">Sketch</button>
       <button type="button" role="tab" id="tabClay" aria-selected="false" aria-controls="clay" disabled>Clay</button>
+      <button type="button" role="tab" id="tabFilms" aria-selected="false" aria-controls="films">Films</button>
     </nav>
     <section class="table" id="table" aria-label="Drawing paper">
       <canvas id="set" aria-label="Drawing paper. Draw a closed shape and it becomes a clay creature. Without a pointer, use the button Draw one for me."></canvas>
@@ -38,6 +39,7 @@
         <div class="set end"><button type="button" id="back">Undo</button><button type="button" id="forth">Redo</button><button type="button" id="wipe">Clear</button></div>
       </div>
     </section>
+    <section class="cinema" id="films" aria-label="Films" hidden><div id="reel"></div><p><a href="https://fournarin.github.io/claymation/showcase/" target="_blank" rel="noopener">More about how these were made</a></p></section>
     <section class="clay" id="clay" aria-label="The clay" hidden>
       <div id="frame"></div>
       <p class="wait" id="wait"><span class="lumps3" aria-hidden="true"><i></i><i></i><i></i></span><span id="waitSay">Rolling the clay</span></p>
@@ -64,7 +66,7 @@
       <div class="pics" id="pics" hidden></div>
       <textarea id="prompt" rows="3" aria-label="What to make" placeholder="A fat orange cat asleep on a stack of books"></textarea>
       <div class="row"><button type="button" class="add" id="add">Add a picture</button><button type="button" class="add" id="mine" aria-pressed="false" hidden>Use my drawing</button><input type="file" id="file" accept="image/*" multiple hidden></div>
-      <div class="row pick"><label><span>Make</span><select id="kind"><option value="loop">A short loop</option><option value="short">Film, 15 s</option><option value="long">Film, 30 s</option></select></label><label><span>Made by</span><select id="harness"></select></label><label><span>Model</span><select id="model"></select></label><label><span>Care</span><select id="care"><option value="balanced">Balanced</option><option value="careful">Careful</option><option value="quick">Quick</option></select></label></div>
+      <div class="row pick"><label><span>Make</span><select id="kind"><option value="loop">A short loop</option><option value="short">Film, 15 s</option><option value="long">Film, 30 s</option></select></label><label class="maker"><span>Made by</span><select id="harness"></select></label><label class="maker"><span>Model</span><select id="model"></select></label><label><span>Care</span><select id="care"><option value="balanced">Balanced</option><option value="careful">Careful</option><option value="quick">Quick</option></select></label></div>
       <p id="budget" hidden></p>
       <div class="key" id="key" hidden>
         <p id="keyHave" hidden><span id="keySay"></span> <button type="button" class="add" id="keyChange">Change</button></p>
@@ -73,7 +75,7 @@
       </div>
       <button class="go" id="make">Make it in clay</button><div class="row run" id="run" hidden><button type="button" class="go" id="hold">Pause</button><button type="button" class="go stop" id="stop">Stop</button></div><p class="note" id="problem" role="alert"></p>
     </form>
-    <p class="credit">More clay by fournarin and others: <a href="https://fournarin.github.io/claymation/showcase/" target="_blank" rel="noopener">Films</a>, <a href="https://fournarin.github.io/claymation/made/" target="_blank" rel="noopener">Made by people</a>, <a href="https://fournarin.github.io/claymation/playground/" target="_blank" rel="noopener">Playground</a></p>
+    <p class="credit">More clay by fournarin and others: <a href="https://fournarin.github.io/claymation/made/" target="_blank" rel="noopener">Made by people</a>, <a href="https://fournarin.github.io/claymation/playground/" target="_blank" rel="noopener">Playground</a></p>
     <!-- credit -->
   </aside>
 </main>

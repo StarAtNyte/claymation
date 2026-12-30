@@ -117,7 +117,7 @@ test('a prompt becomes a scene, a second one changes it, and it can be stopped',
 test('in the page: drawing still works, a prompt lands on the canvas, and the clay can be thrown about', { skip: findChrome() ? false : 'no Chrome here (set CHROME to its path)', timeout: 180000 }, async () => {
   browser = await launch(); const t = await browser.open(); await t.size(1280, 800); await t.go(at);
   assert.ok((await t.until(`!!document.querySelector('.live') && !!window.studio`)) >= 0, 'the table is up');
-  assert.deepEqual(await t.js(`[...document.querySelectorAll('.tabs button')].map((b) => [b.textContent, b.getAttribute('aria-selected')])`), [['Instant clay', 'true'], ['Sketch', 'false'], ['Clay', 'false']]); await t.click('#tabSketch'); await wait(200);
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('.tabs button')].map((b) => [b.textContent, b.getAttribute('aria-selected')])`), [['Instant clay', 'true'], ['Sketch', 'false'], ['Clay', 'false'], ['Films', 'false']]); await t.click('#tabSketch'); await wait(200);
   // The sketch paper: a wide red stroke, thinner, undone, filled, and sent along by itself.
   const [px, py, pw] = await t.js(`(() => { const r = document.querySelector('#paper').getBoundingClientRect(); return [r.x, r.y, r.width]; })()`), on = (x, y) => [px + x / 1600 * pw, py + y / 1600 * pw], red = (p) => p[0] > 180 && p[1] < 100;
   await t.click('[data-ink="#db3f28"]'); await t.js(`(() => { const s = document.querySelector('#size'); s.value = 60; s.dispatchEvent(new Event('input')); })()`); const wide = await t.js('sketch.size'); assert.ok(wide > 40);
