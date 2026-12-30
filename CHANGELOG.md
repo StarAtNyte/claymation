@@ -10,6 +10,7 @@
 - `kit.critter()` can sit, and takes colours for the eyes (`iris`), the stripes (`stripe`) and the hollow of the ears (`ear`). The tips of a cat's and a fox's ears lean out now.
 - The studio, on your own machine: `npm run studio`. Draw on the table, or type what you want, with a picture if you have one. Claude Code or Codex makes it with the model you pick, and the clay lands on the canvas to be picked up, thrown about and changed by asking. Pieces can learn more animations, and download as MP4, GIF, see-through WebP and PNG, or GLB with every animation in it.
 - The studio on your own machine can use a Claude API key, with a limit for the day and for one piece: `npm run studio:key`.
+- `studio/web/host.mjs` gives out the studio on your own network and lends it one Claude key, which stays on that computer, with the same limits.
 - The studio as a website: `npm run studio:web`, or a fork on Vercel. Visitors use their own Claude or OpenAI API key and pick the model, and everything else happens in their browser.
 - In the studio's Instant clay, lines come in any thickness, and faces can be turned off. In code that is `width` on a stroke, `face: false` on a creature, and `d.wearFace(false)`.
 - Lines on the front page can be thin or fat: a slider above the clay, or the keys [ and ]. In code it is `width` on a stroke.

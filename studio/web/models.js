@@ -1,8 +1,10 @@
 // Claude and OpenAI, each through its own client, called from this page with the visitor's key. Both keep the talk in
 // their own form, which is only ever added to: a changed past would throw away what the model thought and what is cached.
+import { house } from './keys.js';
 import { thinking, thought } from '../brief.js';
 const tidy = (e, by) => {
   if (e?.name === 'AbortError' || /abort/i.test(e?.constructor?.name ?? '')) return e; const said = e?.error?.error?.message ?? e?.error?.message ?? e?.message ?? String(e);
+  if (e?.status === 402 && house) return new Error(said);
   if (e?.status === 401) return new Error(`${by} did not accept that key. ${said}`);
   if (e?.status === 429) return new Error(`${by} says to slow down, or the credit is used up. ${said}`);
   if (e?.status === undefined && /connection|fetch/i.test(said)) return new Error(`${by} could not be reached. Check the connection, and any blocker in the browser.`);
@@ -29,14 +31,14 @@ export const costOf = (model, t) => { const p = PRICES[model]; return p && (t.fr
 
 const claude = {
   by: 'Anthropic', first: 'claude-opus-5-6',
-  client: async (key) => { const { default: Anthropic } = await import('@anthropic-ai/sdk'); return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true }); },
+  client: async (key) => { const { default: Anthropic } = await import('@anthropic-ai/sdk'); return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, ...(house && { baseURL: new URL('api/claude', document.baseURI).href }) }); },
   async models(key) {
     const out = []; for await (const m of (await this.client(key)).models.list({ limit: 100 })) if (m.capabilities?.image_input?.supported !== false) out.push({ id: m.id, name: m.display_name.replace(/^Claude /, ''), most: m.max_tokens, thinks: Boolean(m.capabilities?.thinking?.types?.adaptive?.supported), effort: Boolean(m.capabilities?.effort?.supported) }); return out;
   },
   ask: (text, pictures = []) => ({ role: 'user', content: [...pictures.flatMap((p) => [{ type: 'text', text: `${p.name}:` }, picture(p.url)]), { type: 'text', text }] }),
   answer: (done) => [{ role: 'user', content: done.map(({ call, text, image, bad }) => ({ type: 'tool_result', tool_use_id: call.id, ...(bad && { is_error: true }), content: [{ type: 'text', text }, ...(image ? [picture(image)] : [])] })) }],
   pending: (talk) => { const m = talk.at(-1); return m?.role === 'assistant' ? m.content.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, name: b.name, input: b.input })) : []; },
-  async next({ key, model, about, system, tools, talk, effort, signal, on }) {
+  async next({ key, model, about, system, tools, talk, effort, signal, on, id }) {
     const client = await this.client(key), rescue = /^claude-(fable-5-[12]|opus-5|sonnet-5-[56])/.test(model), thinks = about?.thinks !== false;
     const params = {
       model, max_tokens: Math.min(64000, about?.most ?? 64000), cache_control: { type: 'ephemeral' }, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: talk,
@@ -46,7 +48,7 @@ const claude = {
       betas: [...(rescue ? ['server-side-fallback-2026-07-01'] : []), ...(thinks ? ['thinking-token-count-2026-05-13'] : [])], ...(rescue && { fallbacks: 'default' }),
     };
     for (let go = 0; ; go++) { const line = watched(signal, QUIET.claude, this.by); try {
-      const stream = client.beta.messages.stream(params, { signal: line.signal }); let count = null, since = 0, tokens = 0, idea = null;
+      const stream = client.beta.messages.stream(params, { signal: line.signal, ...(house && { headers: { 'x-piece': id } }) }); let count = null, since = 0, tokens = 0, idea = null;
       for await (const e of stream) {
         line.heard(); if (e.type === 'content_block_start') { const b = e.content_block; count = b.type === 'tool_use' && WRITES.test(b.name) ? lines(on) : null; idea = b.type === 'thinking' ? '' : null; if (idea !== null) { since = Date.now(); tokens = 0; live(on); } if (b.type === 'tool_use') live(on, b.name); }
         if (e.type === 'content_block_delta' && e.delta.type === 'input_json_delta') count?.(e.delta.partial_json);

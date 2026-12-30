@@ -2,6 +2,7 @@
 const $ = (s) => document.querySelector(s), make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const kept = (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
 // The hosted page has no server: the same requests are answered in the browser (web/backend.js).
+const house = 'house' in document.documentElement.dataset;       // a copy that lends its own key (web/host.mjs)
 const hosted = 'hosted' in document.documentElement.dataset ? await import('./web/backend.js') : null;
 const api = hosted?.api ?? (async (where, data) => { const r = await fetch(`/api/${where}`, data && { method: 'POST', headers: { 'content-type': 'application/json', 'x-studio': '1' }, body: JSON.stringify(data) }).catch(() => { throw new Error('The studio has stopped. Start it again with npm run studio.'); }), v = await r.json(); if (!r.ok) throw new Error(v.error); return v; });
 const listen = hosted?.listen ?? ((id, hear) => { const s = new EventSource(`/api/works/${id}/events`); s.onmessage = ({ data }) => hear(JSON.parse(data)); return s; });
@@ -79,7 +80,7 @@ function talk() {
 }
 async function shelf() {
   const list = await api('works').catch(() => []); if (piece) return; const box = $('#talk');
-  if (!list.length) return box.replaceChildren(make('p', { textContent: `Say what you want, or add a picture of it: your cat, your car, a drawing. ${hosted ? 'Claude or OpenAI' : 'Claude or Codex'} sculpts it, and it lands on the canvas for you to play with.${hosted ? ' It uses your own API key, and what you make stays in this browser.' : ''}` }));
+  if (!list.length) return box.replaceChildren(make('p', { textContent: `Say what you want, or add a picture of it: your cat, your car, a drawing. ${house ? 'Claude' : hosted ? 'Claude or OpenAI' : 'Claude or Codex'} sculpts it, and it lands on the canvas for you to play with.${house ? ' What you make stays in this browser.' : hosted ? ' It uses your own API key, and what you make stays in this browser.' : ''}` }));
   box.replaceChildren(make('ul', { className: 'shelfs' }, ...list.map((w) => make('li', {}, make('button', { type: 'button', onclick: () => open(w) }, w.title, make('small', { textContent: w.busy ? 'Being made now' : new Date(w.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }))))));
 }
 // The same step over and over is one line, and a path is its last part: the whole of it is in the tooltip.
@@ -152,7 +153,7 @@ hosted?.keys($, { changed: async () => { makers = await api('harnesses'); models
 if (kept('care')) $('#care').value = kept('care'); $('#care').onchange = () => keepIn('care', $('#care').value);
 $('#prompt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$('#make').hidden) $('#ask').requestSubmit(); } };
 // With a key of your own on this computer: what today has come to.
-const showBudget = async () => { const b = !hosted && $('#harness').value === 'claude' ? await api('budget').catch(() => null) : null; $('#budget').hidden = !b; if (b) $('#budget').textContent = `Your API key: $${b.spent.toFixed(2)} of $${b.day.toFixed(2)} used today`; };
+const showBudget = async () => { const b = $('#harness').value === 'claude' ? await api('budget').catch(() => null) : null; $('#budget').hidden = !b; if (b) $('#budget').textContent = `${hosted ? 'Everyone here' : 'Your API key'}: $${b.spent.toFixed(2)} of $${b.day.toFixed(2)} used today`; };
 let asking = false;
 $('#ask').onsubmit = async (e) => {
   e.preventDefault(); if (asking || piece?.busy) return; asking = true; $('#problem').textContent = '';

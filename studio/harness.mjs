@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { count } from './purse.mjs';
 import { EFFORT, brief as words, spent, thinking, thought } from './brief.js';
 
 const found = (bin) => (process.env.PATH ?? '').split(path.delimiter).some((d) => { try { fs.accessSync(path.join(d, bin), fs.constants.X_OK); return true; } catch { return false; } });
@@ -30,18 +31,6 @@ function doing({ command = '', file = '', about = '' }) {
   if (/\.(png|jpe?g|webp|gif)$/i.test(file)) return step('Looking at the picture');
   if (/SKILL\.md|references\/|skills\/claymation/.test(file + command)) return step('Reading the clay guide');
   return step(about || (file ? `Opening ${path.basename(file)}` : command ? 'Running a command' : 'Working'));
-}
-// What a talk with Claude has come to so far, for one that is stopped before it can say so itself. Dollars for a million
-// tokens in and out, on the high side, as this is for keeping within a limit.
-const PRICES = { opus: [5, 25], sonnet: [3, 15], haiku: [1, 5], fable: [10, 50] };
-function count(was, e) {
-  if (e.message?.model) was.model = e.message.model;
-  const [i, o] = PRICES[Object.keys(PRICES).find((k) => was.model?.includes(k))] ?? PRICES.fable, u = e.type === 'message_start' ? e.message?.usage : e.usage;
-  if (e.type === 'message_start') { was.paid = was.cost ?? 0; was.wrote = 0; was.put = (((u?.input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0) * 2 + (u?.cache_read_input_tokens ?? 0) * 0.1) * i) / 1e6; }
-  if (e.type === 'content_block_delta') was.wrote = (was.wrote ?? 0) + (e.delta?.partial_json ?? e.delta?.text ?? e.delta?.thinking ?? '').length / 3;
-  if (e.type === 'message_delta' && u?.output_tokens) was.wrote = u.output_tokens;
-  if (was.put !== undefined) was.cost = was.paid + was.put + (Math.max(was.wrote ?? 0, e.type === 'message_delta' ? 0 : was.thought ?? 0) * o) / 1e6;
-  if (e.type === 'message_delta' || e.type === 'message_start') was.thought = 0;
 }
 const plain = (c) => (typeof c === 'string' ? c : (c ?? []).map((x) => x.text ?? '').join(' ')).trim();
 

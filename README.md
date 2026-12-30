@@ -54,7 +54,7 @@ npm run studio     # then open http://localhost:5178
 
 What it makes counts towards your own Claude or Codex plan. To use a Claude API key instead, run `npm run studio:key`: it is kept on this computer, outside the project, with a limit of $5 a day and $2 for one piece (`npm run studio:key -- --day 10 --piece 3` changes that). The page answers only to your own computer. A scene is code that the agent writes and runs there to look at its work, as it would in your terminal. Pieces are kept in `out/studio/`.
 
-**Host your own:** fork this repo and import it in Vercel; `vercel.json` has the rest. `npm run studio:web` opens that version on your machine.
+**Host your own:** fork this repo and import it in Vercel; `vercel.json` has the rest. `npm run studio:web` opens that version on your machine. In an office or a classroom, `studio/web/host.mjs` lends everyone on the network one key, with a limit for the day; its first lines say how.
 
 ---
 

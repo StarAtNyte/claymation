@@ -1,17 +1,19 @@
 // The visitor's own API keys. A key is kept for this tab, or in this browser if they say so, and is only ever given to
 // the API client of the company it belongs to. The clay plays in a frame with another origin, which cannot read it.
+// house: whoever runs this copy lends it their key (host.mjs), so nobody is asked for one.
+export const house = 'house' in document.documentElement.dataset;
 export const WHO = {
   claude: { name: 'Claude', by: 'Anthropic', get: 'https://platform.claude.com/settings/keys', like: 'sk-ant-…' },
-  openai: { name: 'OpenAI', by: 'OpenAI', get: 'https://platform.openai.com/api-keys', like: 'sk-…' },
+  ...(!house && { openai: { name: 'OpenAI', by: 'OpenAI', get: 'https://platform.openai.com/api-keys', like: 'sk-…' } }),
 };
 const from = (box, id) => { try { return box().getItem(`key-${id}`) || ''; } catch { return ''; } }, tab = () => sessionStorage, long = () => localStorage;
-export const keyOf = (id) => from(tab, id) || from(long, id);
+export const keyOf = (id) => (house ? 'house' : from(tab, id) || from(long, id));
 export function setKey(id, key, keep) { for (const box of [tab, long]) try { box().removeItem(`key-${id}`); } catch {} if (key) try { (keep ? long : tab)().setItem(`key-${id}`, key); } catch { throw new Error('This browser does not let the page keep a key.'); } }
 
 let show = () => {};
 export const showKey = () => show();
 export function keys($, { changed, who, test }) {
-  let asking = false; $('#key').hidden = false;
+  if (house) return; let asking = false; $('#key').hidden = false;
   show = () => {
     const id = who(), w = WHO[id]; if (!w) return; const key = keyOf(id), ask = asking || !key; $('#keyHave').hidden = ask; $('#keyAsk').hidden = !ask;
     $('#keySay').textContent = `Your ${w.name} key ending ${key.slice(-4)}, ${from(long, id) ? 'remembered in this browser' : 'for this tab only'}.`;
