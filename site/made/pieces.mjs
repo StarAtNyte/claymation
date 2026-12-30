@@ -14,6 +14,7 @@
 //   picture: { still, clip, moving, aspect, alt, from }. `clip` is a film that plays while it is on screen, and `moving` the same as an animated picture, for the README. `from` is the part to show of a tall one, such as '50% 82%'. Shown straight from the address where its maker published it, so it is never copied
 //            into this MIT repository, and it is gone here when they take it down there. Only with a `yes`, the address where
 //            the maker allows a copy (their licence, or their answer), may it be a file in site/made/media.
+//            `bag`, in place of `still`, is eight small see-through pictures, laid out four and four
 //   live:    { from, stage, scene, alt } for a scene with no picture to show: the pages play it from the maker's repository, at the one commit named in
 //            `from` (alive.js). Read that commit's code before you put it in or move it on
 //   embed:   { url, wide, crop, aspect, alt } for a post with no picture we can point to: its site's own page for showing it elsewhere, opened `wide` pixels wide
@@ -30,6 +31,13 @@ export const PIECES = [
     embed: { url: 'https://www.linkedin.com/embed/feed/update/urn:li:share:7543446460483428352', wide: 1000, crop: [0, 292, 1000], aspect: '1', alt: 'A round blue clay creature with big eyes, pink cheeks and a loop on its head, swinging its arms' },
   },
   {
+    id: 'clay-loot', title: 'Clay Loot', by: 'raulonastool', who: 'https://github.com/Raulonastool',
+    what: 'All 101 things an adventurer can carry in Loot, from linen shoes to a dragon’s crown, sculpted in clay. The film is three and a half minutes long, by candlelight, with an old keeper telling the story.',
+    see: 'https://x.com/raulonastool/status/2137916178286752202', seeLabel: 'Watch it on X',
+    code: 'https://github.com/Raulonastool/clay-loot/tree/main/src/sculpt', colour: 'night',
+    picture: { bag: ['head/crown', 'chest/dragonskin-armor', 'hand/ornate-gauntlets', 'foot/silk-slippers', 'weapon/tome', 'waist/brightsilk-sash', 'neck/necklace', 'ring/gold-ring'].map((f) => `https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/${f}.webp`), aspect: '16 / 9', alt: 'Eight clay things for an adventurer: a jewelled crown, green dragonskin armour, blue gauntlets, silk slippers, a heavy book, a yellow sash, a bead necklace and a gold ring' },   // X's still of the film is one candle in the dark
+  },
+  {
     id: 'clayhack', title: 'ClayHack', front: 'ClayHack, all of NetHack in clay', by: 'Alex Melton', who: 'https://github.com/ammelto',
     what: 'The whole of NetHack, the dungeon game from 1987, with a clay model for every monster, object and trap. Stand on something and the hero looks it over. You run it on your own computer.',
     see: 'https://github.com/ammelto/clayhack', seeLabel: 'Get the game',
@@ -37,11 +45,25 @@ export const PIECES = [
     picture: { still: 'clayhack.jpg', clip: 'clayhack.mp4', moving: 'clayhack.webp', aspect: '16 / 9', yes: 'https://github.com/ammelto/clayhack/blob/main/LICENSE.md', alt: 'ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters' },   // rendered by us from their title scene, under the game's own licence (CREDITS.md)
   },
   {
+    id: 'kite-fighting', title: 'Kite Fighting', front: 'Kite Fighting, a 30-second film', by: 'Javed', who: 'https://github.com/jjavedapr216',
+    what: 'Two boys on facing rooftops in a small Indian town, and two kites. The strings cross, one gets cut, and the loser claps for the winner. Seven scenes with sound, played live in the page.',
+    see: 'https://jjavedapr216.github.io/kite-fighting/', seeLabel: 'Watch it',
+    code: 'https://github.com/jjavedapr216/kite-fighting/tree/main/scenes', colour: 'sea',
+    picture: { still: 'https://jjavedapr216.github.io/kite-fighting/pictures/share.jpg', aspect: '16 / 9', alt: 'A clay boy on a rooftop holds up a red kite under the title Kite Fighting' },
+  },
+  {
     id: 'jog', title: 'Just out for a jog', by: 'jhic', who: 'https://github.com/jhic',
     what: 'A runner in a striped sweater looks back at the two goofy, gap-toothed zombies behind. A little film on a home page, sculpted live.',
     see: 'https://jhic.github.io/', seeLabel: 'Watch it',
     code: 'https://github.com/jhic/jhic.github.io/blob/main/jog.js', colour: 'butter',
     live: { from: 'https://cdn.jsdelivr.net/gh/jhic/jhic.github.io@b85a87ccfb1632b083fe3ecde1aebe81aee51f18/', stage: 'clay/stage/stage.js', scene: 'jog.js', alt: 'A dark-haired runner in a striped navy sweater looks back as two goofy, gap-toothed zombies chase him through a sunny cemetery' },
+  },
+  {
+    id: 'narry', title: 'A snowman and dancing snowballs', by: 'Pietro Peterlongo', who: 'https://github.com/pietroppeter',
+    what: 'It is snowing on a clay title, 24 snowballs hop into new shapes, and a snow crystal grows out of a stand. Made to announce narry, an array library for the Nim language. Further down the page you can move the snowballs yourself.',
+    see: 'https://pietroppeter.github.io/claude-artifacts/narry-in-clay/', seeLabel: 'Watch it',
+    code: 'https://github.com/pietroppeter/claude-artifacts/tree/main/narry-in-clay/src/scenes', colour: 'sea',
+    picture: { still: 'https://pietroppeter.github.io/claude-artifacts/narry-in-clay/media/launch.jpg', clip: 'https://pietroppeter.github.io/claude-artifacts/narry-in-clay/media/launch.mp4', aspect: '16 / 9', alt: 'NARRY in fat coloured clay letters on the snow, with fir trees behind and a snowman in a purple scarf beside them' },
   },
   {
     id: 'pelican', title: 'A pelican riding a bicycle', by: 'Matt Cruikshank', who: 'https://github.com/MattCruikshank',
@@ -64,6 +86,13 @@ export const PIECES = [
     picture: { still: 'https://pbs.twimg.com/amplify_video_thumb/2132033984507138048/img/07ze4ORrsMUcCVyj.jpg', aspect: '16 / 9', alt: 'A clay island with palm trees, two people waving, longtail boats, a monkey, a food stall and a hot air balloon' },
   },
   {
+    id: 'chick', title: 'A chick that copies you', by: 'mina', who: 'https://github.com/feed-mina',
+    what: 'A chick in a yellow hood with rabbit ears. Turn on the webcam and it nods, blinks, talks and waves along with you. You download one page and open it, and the buttons are in Korean.',
+    see: 'https://github.com/feed-mina/zegan-webcam', seeLabel: 'Get the page',
+    code: 'https://github.com/feed-mina/zegan-webcam/blob/main/src/chick.js', colour: 'butter',
+    live: { from: 'https://cdn.jsdelivr.net/gh/feed-mina/zegan-webcam@48e268791c354691e19798b16f05e9a20f3bce04/', stage: 'https://cdn.jsdelivr.net/npm/claymation@1.6.0/skills/claymation/assets/stage/stage.js', scene: 'src/chick.js', alt: 'A clay chick in a yellow hood with rabbit ears, pink cheeks and a small orange beak, on a round green stand' },
+  },
+  {
     id: 'programmer', title: 'A programmer, late at night', by: 'Deepak Jois', who: 'https://github.com/deepakjois',
     what: 'He types in the glow of the monitor, reaches over and clicks the lamp on. It stutters, the desk goes warm, and he smiles.',
     see: 'https://github.com/cottongeeks/playground/tree/main/claymation-programmer', seeLabel: 'Watch it',
@@ -75,7 +104,13 @@ export const PIECES = [
     what: 'A racing circuit in the browser game Slop Drift: apple trees, windmills, sunflowers and a bakery with a doughnut on its roof. It opens at level 7.',
     see: 'https://slop-drift.vercel.app', seeLabel: 'Play it',
     code: 'https://github.com/Harshit17x/Slop-Drift/tree/main/src/render/clay', colour: 'leaf',
-    picture: { still: 'https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg', aspect: '16 / 9', alt: 'A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof' },
+    picture: { still: 'https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg', clip: 'https://github.com/user-attachments/assets/e8ebce2e-ceb6-42dc-9d48-7d54b0533f6a', moving: 'https://github.com/user-attachments/assets/eda01b8c-5352-4c72-a8a4-1e4f990d3bde', aspect: '16 / 9', alt: 'A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof' },   // the lap is the one Harshit recorded for us: https://github.com/Harshit17x/Slop-Drift/issues/47
+  },
+  {
+    id: 'tama', title: 'A pet that grows while you learn', by: 'Mehdi Badjian', who: 'https://github.com/mehdibadjian',   // no picture: none is published that shows the clay
+    what: 'Tama-Tama teaches children Mandarin and maths, and Tama lives in it: a round clay pet in an eggshell to feed, dress up and dance with. There are three clay games to play too.',
+    see: 'https://tama-tama.vercel.app/pet', seeLabel: 'Meet Tama',
+    code: 'https://github.com/mehdibadjian/tama-tama/tree/main/lib/clay/scenes', colour: 'lilac',
   },
   {
     id: 'deaglepc', title: 'A name with a penguin and an orca', by: 'deaglepc', who: 'https://x.com/DeaglePc', post: true,
@@ -103,6 +138,13 @@ export const PIECES = [
     code: 'https://github.com/kinchahoy/speaker-for-the-creds/blob/main/speaker/castle-clay.ts', colour: 'night',
     picture: { still: 'castle.jpg', clip: 'castle.mp4', moving: 'castle.webp', aspect: '16 / 9', alt: 'A clay castle room at night: a keeper in a purple hood points the way, a little white robot holds a blue key, and torches light up three small doors', yes: 'https://github.com/kinchahoy/speaker-for-the-creds/blob/main/LICENSE' },   // rendered by us from their scene, MIT (CREDITS.md)
   },
+  {
+    id: 'midnight-sale', title: 'The Midnight Sale', by: 'Ruchita Potamsetti', who: 'https://x.com/ruchita_twts',
+    what: 'At midnight a small mouse sells milk by candlelight. A big cat walks up, the mouse dives behind the counter, and the cat only wants a bottle.',
+    see: 'https://ruchipotamsetti.github.io/midnight-sale/', seeLabel: 'Watch it',
+    code: 'https://github.com/ruchipotamsetti/midnight-sale/blob/main/midnight-sale.js', colour: 'night',
+    live: { from: 'https://cdn.jsdelivr.net/gh/ruchipotamsetti/midnight-sale@81b844626a1d4a9fe97cb3a4ba909a6e48dd8360/', stage: 'stage/stage.js', scene: 'midnight-sale.js', alt: 'A ginger clay cat in a blue scarf stands at a candlelit milk stall with a 50% OFF sign, while a mouse peeks over the counter' },
+  },
 ];
 
 // Somebody big who passed claymation on, without making a piece. Pinned in a line above the pieces, with a link to where they did.
@@ -112,4 +154,4 @@ export const SHARED = [
 
 // The row on the front page, picked by eye: the first one is the biggest, then two and two, then two and a card for the rest. Likes don't
 // move these. The README shows the ones with a picture.
-export const ROW = ['jog', 'krabi', 'pelican', 'doughnut-meadows', 'castle', 'clayhack', 'programmer'];
+export const ROW = ['jog', 'kite-fighting', 'krabi', 'doughnut-meadows', 'pelican', 'clayhack', 'programmer'];

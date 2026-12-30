@@ -1557,6 +1557,7 @@ const untrackClay = (m) => {
 
 // color: any three color. Options:
 //   detail   depth of the finger marks (0 for a perfectly smooth piece, 1 is normal, 2 is rough hand-rolled)
+//   fast     keep only the broadest variation in tint and roughness, without changing the bumps
 //   prints   how many fingerprints show (0..1)
 //   scale    marks per world unit; raise it for big pieces seen from far away
 //   boil     how far the surface crawls between stop-motion frames (world units), 0 to switch it off
@@ -1568,7 +1569,7 @@ const untrackClay = (m) => {
 //   hand     1 for close-ups: thumbed cups that meet in soft ridges, drag lines and light through the edges, in
 //            place of the plainer marks. Costs more to draw, so leave it off for sets and anything small
 //   rest     the geometry has a `rest` attribute, its shape before it was bent: marks stay on the clay as it moves
-export function clay(color, { detail = 1, prints = 0.6, scale = 4, boil = 0.004, shine = 0.35, tint = 0.5, wax = 1, grip = 0, offset = 0, rest = false, hand = 0, side = THREE.FrontSide, vertexColors = false } = {}) {
+export function clay(color, { detail = 1, prints = 0.6, scale = 4, boil = 0.004, shine = 0.35, tint = 0.5, wax = 1, grip = 0, offset = 0, rest = false, hand = 0, fast = false, side = THREE.FrontSide, vertexColors = false } = {}) {
   const base = new THREE.Color(color);
   const sheen = base.clone().lerp(new THREE.Color(0xffffff), 0.55);
   const m = new THREE.MeshPhysicalMaterial({
@@ -1585,6 +1586,13 @@ export function clay(color, { detail = 1, prints = 0.6, scale = 4, boil = 0.004,
   if (hand) m.defines = { ...m.defines, CLAY_HAND: '' };
   if (rest) m.defines = { ...m.defines, CLAY_REST: '' };
   m.userData.clay = u;
+  // A shared material may be drawn in two stages at different qualities. Three calls
+  // this before picking its program. Invalidate only when crossing that boundary.
+  let fastFinish = fast;
+  if (!fast) m.onBeforeRender = (_, scene) => {
+    const next = scene?.userData?.fastClay === true;
+    if (fastFinish !== next) { fastFinish = next; m.needsUpdate = true; }
+  };
   m.onBeforeCompile = (s) => {
     trackClay(m);
     Object.assign(s.uniforms, u);
@@ -1597,21 +1605,23 @@ attribute vec3 rest;
 #endif
 ${GLSL_NOISE}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-vClayPos = position;
+vClayPos = transformed;
 #ifdef CLAY_REST
 vClayPos = rest;
 #endif
-if (uClayBoil > 0.0) transformed += normal * uClayBoil * clayNoise(position * 9.0 + vec3(uClaySeed * 3.17, uClaySeed * 1.91, uClaySeed * 2.53));`);
+if (uClayBoil > 0.0) transformed += ${m.defines.SEA_WAVES ? 'objectNormal' : 'normal'} * uClayBoil * clayNoise(transformed * 9.0 + vec3(uClaySeed * 3.17, uClaySeed * 1.91, uClaySeed * 2.53));`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform float uClayDetail; uniform float uClayPrints; uniform float uClayScale; uniform float uClayTint; uniform float uClayWax; uniform float uClayGrip; uniform float uClayOff; varying vec3 vClayPos;
 ${GLSL_NOISE}
+// Reduce only tint and roughness. Keep all three octaves in the bump map.
+${fastFinish ? 'float clayFinish(vec3 p){ return 0.55 * clayNoise(p); }' : '#define clayFinish clayFbm'}
 #ifdef CLAY_HAND
 ${GLSL_HAND}
 #endif
 ${GLSL_DETAIL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-if (uClayTint > 0.0) diffuseColor.rgb *= 1.0 + uClayTint * (0.10 * clayFbm(vClayPos * uClayScale * 0.6 + 4.0) - 0.03 * smoothstep(0.3, 0.9, clayNoise(vClayPos * uClayScale * 3.0)));
+if (uClayTint > 0.0) diffuseColor.rgb *= 1.0 + uClayTint * (0.10 * clayFinish(vClayPos * uClayScale * 0.6 + 4.0) - 0.03 * smoothstep(0.3, 0.9, clayNoise(vClayPos * uClayScale * 3.0)));
 float clayH;
 #ifdef CLAY_HAND
 clayH = clayHandHeight(vClayPos, length(dFdx(vClayPos)) + length(dFdy(vClayPos)), claySlope, clayFine);
@@ -1632,7 +1642,7 @@ if (uClayGrip > 0.0) {
   diffuseColor.rgb *= 1.0 - uClayGrip * 0.42 * (1.0 - smoothstep(-0.9, 1.1, clayTone));
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = clamp(roughnessFactor + 0.14 * clayFbm(vClayPos * uClayScale * 0.7 + 1.3), 0.08, 1.0);`)
+roughnessFactor = clamp(roughnessFactor + 0.14 * clayFinish(vClayPos * uClayScale * 0.7 + 1.3), 0.08, 1.0);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 normal = clayBump(-vViewPosition, normal, clayH);`)
       .replace('#include <lights_physical_pars_fragment>', hand ? THREE.ShaderChunk.lights_physical_pars_fragment.replace(WRAP[0], WRAP[1]) : '#include <lights_physical_pars_fragment>')
@@ -1660,7 +1670,7 @@ sheenSpecularDirect = min(sheenSpecularDirect, vec3(1.0));
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'clay3' + (vertexColors ? 'v' : '') + (rest ? 'r' : '') + (hand ? 'h' : '');
+  m.customProgramCacheKey = () => 'clay3' + (vertexColors ? 'v' : '') + (rest ? 'r' : '') + (hand ? 'h' : '') + (fastFinish ? 'f' : '');
   trackClay(m);
   m.addEventListener('dispose', () => untrackClay(m));   // onBeforeCompile puts it back if it is used again
   return m;
@@ -1995,6 +2005,127 @@ export function critter({ pose = 'stand', ears = 'cat', muzzle = 0.3, tail = 'th
   return { group, head, body };
 }
 
+// The same water as sea(), evaluated on a fixed grid. Pack the static noise of the six neighbours once.
+// Their order follows PlaneGeometry's triangle fan. A missing neighbour contributes a zero edge, so even
+// the normals at the rim match computeVertexNormals() on the displaced, leaning triangles.
+function gpuSea(mesh, waves, shores, foam, palette, hMax, lump, grain, heightAt) {
+  const geo = mesh.geometry, mat = mesh.material;
+  const { width, height, widthSegments: nx, heightSegments: nz } = geo.parameters;
+  const a = new THREE.BufferAttribute(new Float32Array(lump.length * 4), 4);
+  const b = new THREE.BufferAttribute(new Float32Array(lump.length * 4), 4);
+  const at = (x, z) => x < 0 || x > nx || z < 0 || z > nz ? 1 : lump[z * (nx + 1) + x];
+  for (let z = 0, i = 0; z <= nz; z++) for (let x = 0; x <= nx; x++, i++) {
+    a.setXYZW(i, lump[i], grain[i], at(x + 1, z), at(x + 1, z - 1));
+    b.setXYZW(i, at(x, z - 1), at(x - 1, z), at(x - 1, z + 1), at(x, z + 1));
+  }
+  geo.setAttribute('seaA', a); geo.setAttribute('seaB', b);
+  geo.computeBoundingSphere();
+  for (const w of waves) geo.boundingSphere.radius += Math.abs(w.h) * (1 + Math.abs(w.lean));
+  geo.boundingSphere.radius += 0.02;
+
+  const shape = waves.map((w) => new THREE.Vector4(w.k * w.dx, w.k * w.dz, w.h, 1 + 3 * w.sharp));
+  const motion = waves.map((w) => new THREE.Vector3(w.dx * w.lean * w.h * 0.9, w.dz * w.lean * w.h * 0.9, 0));
+  const rings = shores.map((s) => new THREE.Vector3(s.x, s.z, 0));
+  mat.defines = { ...mat.defines, SEA_WAVES: waves.length, SEA_SHORES: shores.length };
+  const compile = mat.onBeforeCompile, key = mat.customProgramCacheKey;
+  mat.customProgramCacheKey = () => key() + ':sea:' + waves.length + ':' + shores.length;
+  mat.onBeforeCompile = (shader) => {
+    compile(shader);
+    Object.assign(shader.uniforms, {
+      seaGrid: { value: new THREE.Vector2(width / nx, height / nz) },
+      seaShape: { value: shape }, seaMotion: { value: motion }, seaRing: { value: rings },
+      seaColors: { value: palette }, seaMax: { value: hMax }, seaFoam: { value: 1 - foam * 0.5 },
+    });
+    shader.vertexShader = /* glsl */`
+attribute vec4 seaA, seaB;
+uniform vec2 seaGrid;
+uniform vec4 seaShape[SEA_WAVES];
+uniform vec3 seaMotion[SEA_WAVES], seaColors[4];
+uniform float seaMax, seaFoam;
+#if SEA_SHORES > 0
+uniform vec3 seaRing[SEA_SHORES];
+#endif
+vec3 seaPoint(vec2 xz, float lump) {
+  vec3 p = vec3(xz.x, lump, xz.y);
+  for (int i = 0; i < SEA_WAVES; i++) {
+    vec4 w = seaShape[i];
+    vec3 m = seaMotion[i];
+    float h = pow(max(0.0, 0.5 + 0.5 * cos(dot(w.xy, xz) + m.z)), w.w);
+    p.y += w.z * h;
+    p.xz += m.xy * h * h;
+  }
+  return p;
+}
+vec3 seaEdge(vec3 p, vec2 offset, float lump) {
+  if (lump == 1.0) return vec3(0.0);
+  return seaPoint(position.xz + offset * seaGrid, lump) - p;
+}
+vec3 seaNormal(vec3 p) {
+  vec3 a = seaEdge(p, vec2(1, 0), seaA.z), b = seaEdge(p, vec2(1, -1), seaA.w);
+  vec3 c = seaEdge(p, vec2(0, -1), seaB.x), d = seaEdge(p, vec2(-1, 0), seaB.y);
+  vec3 e = seaEdge(p, vec2(-1, 1), seaB.z), f = seaEdge(p, vec2(0, 1), seaB.w);
+  return normalize(cross(a, b - f) + cross(c, d - b) + cross(e, f - d));
+}
+vec3 seaColor(float h) {
+  vec3 tint = h < 0.5 ? mix(seaColors[0], seaColors[1], h * 2.0)
+                      : mix(seaColors[1], seaColors[2], min(1.0, (h - 0.5) / 0.4));
+  float foam = (h - seaFoam) / 0.06 + (seaA.y - 0.5) * 3.5;
+#if SEA_SHORES > 0
+  for (int i = 0; i < SEA_SHORES; i++) {
+    vec3 ring = seaRing[i];
+    foam = max(foam, (ring.z - distance(position.xz, ring.xy)) / 0.05 + (seaA.y - 0.5) * 4.0);
+  }
+#endif
+  return mix(tint, seaColors[3], clamp(foam, 0.0, 1.0));
+}
+` + shader.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+vec3 ocean = seaPoint(position.xz, seaA.x);
+objectNormal = seaNormal(ocean);
+vColor.xyz = seaColor((ocean.y - seaA.x) / seaMax);`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = ocean;');
+  };
+  return (t) => {
+    // Reduce phases before conversion to float32, including for a game left running for hours.
+    for (let i = 0; i < waves.length; i++) motion[i].z = (waves[i].ph - waves[i].om * t) % (2 * Math.PI);
+    for (let i = 0; i < shores.length; i++) {
+      const s = shores[i], lift = heightAt(s.x, s.z + s.r, t) / hMax;
+      rings[i].z = s.r + 0.12 + 0.28 * foam * (0.35 + lift);
+    }
+  };
+}
+
+// A caller can replace an attribute or change how it reads values from its buffer.
+const packedXYZ = a => a instanceof THREE.Float32BufferAttribute && a.itemSize === 3 && !a.normalized &&
+  a.count * 3 === a.array.length && a.getX === THREE.BufferAttribute.prototype.getX &&
+  a.getY === THREE.BufferAttribute.prototype.getY && a.getZ === THREE.BufferAttribute.prototype.getZ;
+
+// The CPU sea recomputes normals every pose. Work directly on the packed buffers, in
+// Three's index order, with the same Float32 rounding after each triangle contribution.
+function seaNormals(geo) {
+  const { position, normal } = geo.attributes, index = geo.index;
+  if (geo.computeVertexNormals !== THREE.BufferGeometry.prototype.computeVertexNormals ||
+      !(index instanceof THREE.BufferAttribute) || index.itemSize !== 1 || index.normalized ||
+      index.getX !== THREE.BufferAttribute.prototype.getX || !packedXYZ(position) || !packedXYZ(normal) ||
+      normal.setXYZ !== THREE.BufferAttribute.prototype.setXYZ) {
+    geo.computeVertexNormals();
+    return;
+  }
+  const p = position.array, out = normal.array, idx = index.array;
+  out.fill(0);
+  for (let i = 0; i < index.count; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+    const cx = p[c] - p[b], cy = p[c + 1] - p[b + 1], cz = p[c + 2] - p[b + 2];
+    const ax = p[a] - p[b], ay = p[a + 1] - p[b + 1], az = p[a + 2] - p[b + 2];
+    const x = cy * az - cz * ay, y = cz * ax - cx * az, z = cx * ay - cy * ax;
+    out[a] += x; out[a + 1] += y; out[a + 2] += z;
+    out[b] += x; out[b + 1] += y; out[b + 2] += z;
+    out[c] += x; out[c + 1] += y; out[c + 2] += z;
+  }
+  geo.normalizeNormals();
+  normal.needsUpdate = true;
+}
+
 // A sea of clay: one big slab pushed up into rolling swells, the way an animator models a sea for stop motion.
 // Calm water is a flat slab (see "Water" in references/shapes.md); this is for waves you can see coming in.
 // The crests are sharp and lean forward, the troughs are broad and dark, and the tops of the biggest crests and a
@@ -2012,13 +2143,13 @@ export function critter({ pose = 'stand', ears = 'cat', muzzle = 0.3, tail = 'th
 // (a boat, a bottle, a gull) on it, or for timing a splash to the moment a crest reaches a rock.
 export function sea({ width = 12, depth = 10, spacing = 0.07, loop = 4, cycles = 1, seed = 1,
   swells = [{ dir: [0, 1], length: 1.8, height: 0.16, sharp: 0.7, lean: 0.5 }, { dir: [0.45, 1], length: 1.1, height: 0.07, sharp: 0.4, lean: 0.3 }],
-  shores = [], foam = 0.55, colors = {}, material = {} } = {}) {
+  shores = [], foam = 0.55, colors = {}, material = {}, gpu = false } = {}) {
   const C = { deep: 0x1f3c5c, mid: 0x3f6f97, crest: 0x86b3cf, foam: 0xf1f4f2, ...colors };
   const deep = new THREE.Color(C.deep), mid = new THREE.Color(C.mid), crest = new THREE.Color(C.crest), white = new THREE.Color(C.foam);
   const nx = Math.max(2, Math.round(width / spacing)), nz = Math.max(2, Math.round(depth / spacing));
   const geo = new THREE.PlaneGeometry(width, depth, nx, nz).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, n = pos.count;
-  const base = Float32Array.from(pos.array);
+  const base = pos.array;
   const col = new Float32Array(n * 3);
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   // Each swell: unit direction, wave number, and an angular speed that is a whole number of turns per loop.
@@ -2036,6 +2167,20 @@ export function sea({ width = 12, depth = 10, spacing = 0.07, loop = 4, cycles =
     lump[i] = 0.012 * (vnoise(x * 2.2, 0, z * 2.2, seed + 3) - 0.5) + 0.006 * (vnoise(x * 6, 1, z * 6, seed + 5) - 0.5);
     grain[i] = vnoise(x * 5.5, 2, z * 5.5, seed + 11) * 0.65 + vnoise(x * 13, 3, z * 13, seed + 13) * 0.35;
   }
+  const mesh = new THREE.Mesh(geo, clay(0xffffff, { shine: 0.75, scale: 2.5, prints: 0.15, wax: 0.4, ...material, vertexColors: true }));
+  mesh.receiveShadow = true;
+  // Surface height at (x, z) at time t (the last pose by default). It ignores the lean and the lumps, which is
+  // close enough to float things on, or to find when a crest reaches a rock and time a splash to it.
+  let lastT = 0;
+  const heightAt = (x, z, t = lastT) => { let y = 0; for (const w of W) y += w.h * prof(w.k * (x * w.dx + z * w.dz) - w.om * t + w.ph, w.sharp); return y; };
+  // Keep the vertex uniform budget bounded on WebGL 1. CPU geometry is still the default for
+  // exports, raycasts and scenes that read or change the vertex arrays.
+  if (gpu && W.length && W.length <= 8 && shores.length <= 16) {
+    const update = gpuSea(mesh, W, shores, foam, [deep, mid, crest, white], hMax, lump, grain, heightAt);
+    update(0);
+    return { mesh, pose(t) { lastT = t; update(t); }, heightAt };
+  }
+  const rest = Float32Array.from(base);
   const hgt = new Float32Array(n);
   // Precompute static horizontal distance from each vertex to each shore (avoids n * shores Math.hypot per frame).
   const shoreDists = shores.map((S) => {
@@ -2043,20 +2188,34 @@ export function sea({ width = 12, depth = 10, spacing = 0.07, loop = 4, cycles =
     for (let i = 0; i < n; i++) arr[i] = Math.hypot(base[i * 3] - S.x, base[i * 3 + 2] - S.z) - S.r;
     return arr;
   });
-  let shoreLift = shores.map(() => 0);
-  const mesh = new THREE.Mesh(geo, clay(0xffffff, { shine: 0.75, scale: 2.5, prints: 0.15, wax: 0.4, ...material, vertexColors: true }));
-  mesh.receiveShadow = true;
+  // Every vertex on a row (or column) sees the same phase of an axis-aligned swell.
+  // Keep the samples at JS number precision until the final position and colour writes.
+  const stride = nx + 1;
+  const profiles = W.map(w => w.dx === 0 ? new Float64Array(nz + 1) : w.dz === 0 ? new Float64Array(stride) : null);
+  const shoreReach = new Float64Array(shores.length);
   const dr = deep.r, dg = deep.g, db = deep.b, mr = mid.r, mg = mid.g, mb = mid.b;
   const cr = crest.r, cg = crest.g, cb = crest.b, wr = white.r, wg = white.g, wb = white.b;
   function pose(t) {
-    // The height a crest reaches at each shore this frame, for the foam there.
-    shoreLift = shores.map((s) => { let y = 0; for (const w of W) y += w.h * prof(w.k * (s.x * w.dx + (s.z + s.r) * w.dz) - w.om * t + w.ph, w.sharp); return y / hMax; });
+    for (let wi = 0; wi < W.length; wi++) {
+      const w = W[wi], line = profiles[wi];
+      if (!line) continue;
+      for (let j = 0; j < line.length; j++) {
+        const i = 3 * (w.dx === 0 ? j * stride : j);
+        line[j] = prof(w.k * (rest[i] * w.dx + rest[i + 2] * w.dz) - w.om * t + w.ph, w.sharp);
+      }
+    }
+    for (let i = 0; i < shores.length; i++) {
+      const s = shores[i], lift = heightAt(s.x, s.z + s.r, t) / hMax;
+      shoreReach[i] = 0.12 + 0.28 * foam * (0.35 + lift);
+    }
     const pa = pos.array;
     for (let i = 0; i < n; i++) {
-      const i3 = i * 3, x0 = base[i3], z0 = base[i3 + 2];
+      const i3 = i * 3, x0 = rest[i3], z0 = rest[i3 + 2];
       let y = 0, ox = 0, oz = 0;
       for (let wi = 0; wi < W.length; wi++) {
-        const w = W[wi], th = w.k * (x0 * w.dx + z0 * w.dz) - w.om * t + w.ph, p = prof(th, w.sharp);
+        const w = W[wi], line = profiles[wi];
+        const p = line ? line[w.dx === 0 ? Math.floor(i / stride) : i % stride]
+          : prof(w.k * (x0 * w.dx + z0 * w.dz) - w.om * t + w.ph, w.sharp);
         y += w.h * p;
         // lean: the crest's top runs ahead of its base, as a wave about to break does
         const push = w.lean * w.h * p * p * 0.9; ox += w.dx * push; oz += w.dz * push;
@@ -2065,7 +2224,7 @@ export function sea({ width = 12, depth = 10, spacing = 0.07, loop = 4, cycles =
       pa[i3] = x0 + ox; pa[i3 + 1] = y + lump[i]; pa[i3 + 2] = z0 + oz;
     }
     pos.needsUpdate = true;
-    geo.computeVertexNormals();
+    seaNormals(geo);
     const foamBase = 1 - foam * 0.5;
     for (let i = 0; i < n; i++) {
       const h = hgt[i], g = grain[i];
@@ -2076,8 +2235,7 @@ export function sea({ width = 12, depth = 10, spacing = 0.07, loop = 4, cycles =
       // swells as a crest arrives there.
       let f = (h - foamBase) / 0.06 + (g - 0.5) * 3.5;
       for (let s = 0; s < shores.length; s++) {
-        const reach = 0.12 + 0.28 * foam * (0.35 + shoreLift[s]);
-        const fs = (reach - shoreDists[s][i]) / 0.05 + (g - 0.5) * 4;
+        const fs = (shoreReach[s] - shoreDists[s][i]) / 0.05 + (g - 0.5) * 4;
         if (fs > f) f = fs;
       }
       if (f > 0) { const t1 = f < 1 ? f : 1; r0 += (wr - r0) * t1; g0 += (wg - g0) * t1; b0 += (wb - b0) * t1; }
@@ -2086,10 +2244,6 @@ export function sea({ width = 12, depth = 10, spacing = 0.07, loop = 4, cycles =
     }
     geo.attributes.color.needsUpdate = true;
   }
-  // Surface height at (x, z) at time t (the last pose by default). It ignores the lean and the lumps, which is
-  // close enough to float things on, or to find when a crest reaches a rock and time a splash to it.
-  let lastT = 0;
-  const heightAt = (x, z, t = lastT) => { let y = 0; for (const w of W) y += w.h * prof(w.k * (x * w.dx + z * w.dz) - w.om * t + w.ph, w.sharp); return y; };
   const poseAndKeep = (t) => { lastT = t; pose(t); };
   poseAndKeep(0);
   return { mesh, pose: poseAndKeep, heightAt };
@@ -2105,8 +2259,10 @@ export const LIGHTS = {
   golden: [0xffb46e, 3.0, [4.2, 1.8, 1.6], 0xb9c8ff, 0xc98c60, 0.9, 0xffd29a, 1.4, 1.0],
   overcast: [0xf2f2f0, 1.4, [-1.0, 5.0, 1.5], 0xf4f4f2, 0xc9c2b8, 1.8, 0xffffff, 0.4, 1.05],
   rainy: [0xc7d3df, 1.7, [-1.6, 5.2, 2.0], 0xa9bcca, 0x7e8a84, 1.5, 0xcfe0ee, 0.7, 0.94],
+  underwater: [0xbff0e4, 2.4, [0, 5.0, 0], 0xcdeef0, 0x6f9ea6, 1.2, 0xc4ecf4, 0.8, 1.05],
   night: [0xa8c4ff, 1.1, [3.0, 4.0, -1.5], 0x3a4a78, 0x2a2230, 0.7, 0x9fb8ff, 1.6, 1.1],
   candle: [0xffbe84, 2.8, [-3.2, 1.4, 1.2], 0x4a4660, 0x40281c, 0.25, 0xffb070, 0.6, 1.0],
+  snow: [0xfffdfa, 3.0, [-2.6, 3.4, 2.6], 0xdce9ff, 0x9db8e6, 1.2, 0xe8f1ff, 1.1, 1.05],
 };
 
 // Builds the backdrop and lights into scene. size is the width of the usable floor (world units).

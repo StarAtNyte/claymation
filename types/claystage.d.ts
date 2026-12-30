@@ -9,6 +9,8 @@ import type { ClayLens, LensOptions } from './claypost.js';
 
 export interface SceneMeta {
   size?: [number, number];
+  /** Use fast clay for this stage, including pieces added after build(). */
+  fastClay?: boolean;
   fps?: number;
   seconds?: number;
   /** false for a simulation (a game): frames are posed in order. */

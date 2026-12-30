@@ -25,7 +25,7 @@ test('a picture comes from its maker\'s own address, or is a copy they allow', (
   for (const { id, picture: p } of PIECES) {
     if (!p) continue;
     assert.ok(p.alt && p.aspect, `${id}: alt and aspect`);
-    for (const f of [p.still, p.clip, p.moving].filter(Boolean)) {
+    for (const f of [p.still, p.clip, p.moving, ...(p.bag ?? [])].filter(Boolean)) {
       if (f.startsWith('https://')) continue;
       assert.match(p.yes || '', /^https:\/\//, `${id}: a copy needs the address of the maker's yes`);
       allowed.add(f); assert.ok(fs.existsSync(path.join(dir, 'media', f)), `${id}: ${f}`);
@@ -76,7 +76,7 @@ test('the pieces with the most likes come first, and even ones keep the order of
 
 test('a piece that plays live comes from one commit of its maker\'s repository, in a closed frame', () => {
   for (const p of PIECES.filter((p) => p.live)) {
-    assert.match(p.live.from, new RegExp(`^https://cdn\\.jsdelivr\\.net/gh/${p.who.split('/').at(-1)}/[^/@]+@[0-9a-f]{40}/$`), p.id); assert.ok(p.live.alt);
+    assert.match(p.live.from, new RegExp(`^https://cdn\\.jsdelivr\\.net/gh/${p.code.split('/')[3]}/[^/@]+@[0-9a-f]{40}/$`), p.id); assert.ok(p.live.alt);
     if (p.live.stage.startsWith('https:')) assert.match(p.live.stage, /^https:\/\/cdn\.jsdelivr\.net\/npm\/claymation@\d+\.\d+\.\d+\//, `${p.id}: one version of our own stage`);
   }
   for (const id of ROW) { const p = PIECES.find((p) => p.id === id); assert.ok(p.picture || p.live || p.embed, `${id} has something to show`); }

@@ -54,6 +54,7 @@ export async function createStage(mod, { renderer, width, height, headless = fal
     if (b && typeof b === 'object' && a && typeof a === 'object') meta[k] = { ...a, ...b };
   }
   const scene = new THREE.Scene();
+  if (meta.fastClay) scene.userData.fastClay = true;
   // A tabletop never needs a near plane closer than a quarter unit, and a far one keeps depth precise where
   // pieces meet (16-bit depth buffers, as in WebGL1 render targets, show steps along a waterline otherwise).
   const camera = new THREE.PerspectiveCamera(30, width / height, 0.25, 80);

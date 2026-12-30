@@ -48,6 +48,22 @@ test('every drawing stays in its 100 by 100 box and its first line, the body, co
   }
 });
 
+test('Draw one for me has a whale with a filled body and an open water spout above it', () => {
+  const whales = SKETCHES.filter((s) => s.name === 'a whale'); assert.equal(whales.length, 1);
+  const [body, ...spout] = whales[0].lines, bottom = Math.max(...body.map((p) => p[1]));
+  assert.ok(Math.abs(bottom - 97) <= 1, 'the belly reaches the table');
+  assert.ok(spout.length >= 1 && spout.length <= 2, 'one or two lines of water');
+  for (const line of spout) { assert.ok(!kit.isClosed(place(line)), 'water stays an open line'); assert.ok(Math.min(...line.map((p) => p[1])) < Math.min(...body.map((p) => p[1])), 'water rises above the body'); }
+  // The button rounds each line before turning it into clay.
+  const points = (line) => new THREE.CatmullRomCurve3(place(line).map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getPoints(line.length * 5).map((p) => [p.x, p.y]);
+  const d = kit.doodle(whales[0].lines.map((line) => ({ points: points(line), color: 0x3b84cc })), { seed: 3 });
+  try {
+    assert.ok(kit.isClosed(points(body)), 'the body and tail form one filled outline'); assert.equal(d.pieces.length, 1 + spout.length);
+    assert.ok(!d.pieces[0].path); for (const p of d.pieces.slice(1)) assert.ok(p.path, 'the water is clay line');
+    assert.equal(d.eyes.length, 2); d.pose({ sway: 0.4, squash: 0.9 }); solid(d);
+  } finally { d.dispose(); }
+});
+
 test('it bends without tearing: neighbours in the clay stay neighbours', () => {
   const d = kit.doodle([{ points: ring(0.6) }], { seed: 3 }); d.pull([[-0.4, 0.7], [-0.9, 1], [-1.3, 1.3]], true);
   const longest = () => { const g = d.body.mesh.geometry, p = g.attributes.position, ix = g.index.array, a = new THREE.Vector3(), b = new THREE.Vector3(); let l = 0; for (let i = 0; i < ix.length; i += 3) l = Math.max(l, a.fromBufferAttribute(p, ix[i]).distanceTo(b.fromBufferAttribute(p, ix[i + 1]))); return l; };
@@ -340,6 +356,8 @@ test('a gift card says every step of making the film in its own language', async
   for (const step of ['making', 'light', 'pieces', 'slow', 'ready', 'failed', 'retry', 'later']) assert.ok(keys.includes(step), step);
   for (const [lang, words] of Object.entries(GIFT)) { assert.deepEqual(Object.keys(words).sort(), [...keys].sort(), lang); assert.ok(words.pieces.includes('#'), lang); }
   const page = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  assert.ok(GIFT.it, 'the gift card has Italian words');
+  assert.match(page, /\bit: \['Qualcuno/, 'the shared-film greeting has Italian words');
   for (const id of ['making', 'makingSay', 'makingCount', 'makingSlow', 'retry', 'filmState']) assert.match(page, new RegExp(`id="${id}"`), id);
 });
 
@@ -389,8 +407,8 @@ test('an outline that was coloured in is a shape in that colour, and eyes in an 
 });
 
 test('stickers: the page counts them in the order the kit has them, and the box has a picture of each in every colour', () => {
-  assert.deepEqual(scene.STICKER_NAMES, Object.keys(kit.STICKERS)); assert.equal(scene.STICKER_NAMES.length, 18, 'the pictures are 6 by 3: change scripts/stickers.mjs and draw.css too');
-  for (const c of ['own', ...Object.keys(scene.COLORS)]) assert.ok(fs.statSync(path.join(out, `draw/stickers/${c}.webp`)).size > 10000, c);
+  assert.deepEqual(scene.STICKER_NAMES, Object.keys(kit.STICKERS)); assert.equal(scene.STICKER_NAMES.indexOf('A'), 18, 'the pictures of the pieces are 6 by 3 and of the letters 6 by 6: change draw.css if not'); assert.equal(scene.STICKER_NAMES.length, 54);
+  for (const c of ['own', ...Object.keys(scene.COLORS)].flatMap((c) => [c, `abc-${c}`])) assert.ok(fs.statSync(path.join(out, `draw/stickers/${c}.webp`)).size > 10000, c);
 });
 
 test('every sticker goes on every sort of body, bends with it, and comes off again', () => {
@@ -422,4 +440,15 @@ test('stickers travel in a link and in the code, and links from before there wer
   assert.equal(encode([back]), encode([{ seed: 9, ops }])); assert.match(sceneCode([back]), /sticker: 'glasses', at: \[0\.\d+,0\.\d+\]/);
   // a link made on 28 December 2026, before the box: a circle with a line on it and a dent
   const old = '2BwMEDoLYW4Do2Xt5O3PZamu5WmUJEGE4nGE4GWUHpWu3W3PXS3t3eoDn3ILYWgYDbBfSccekd3fSQAE9FHd4AH0nHICa'; assert.equal(encode(decode(old)), old); assert.deepEqual(decode(old)[0].ops.map((o) => Object.keys(o)[0]), ['stroke', 'stroke', 'mark']);
+});
+
+test('letters spell a word on the tummy: in a row, below the eyes, in two rows when it is long, and they travel in a link', () => {
+  const d = kit.doodle([{ points: ring(0.6) }], { seed: 4 }), eyes = Math.min(...d.eyes.map((e) => e.p[1]));
+  for (const [word, rows] of [['MIA', 1], ['CHRISTOPHER', 2]]) {
+    const at = kit.spelling(d, [...word]); assert.equal(at.length, word.length); assert.equal(new Set(at.map((q) => q.at[1])).size, rows);
+    for (const [i, q] of at.entries()) { assert.ok(q.at[1] < eyes, 'below the eyes'); assert.ok(d.top(...q.at) > 0, `on the clay: ${word[i]}`); if (i && at[i - 1].at[1] === q.at[1]) assert.ok(q.at[0] > at[i - 1].at[0], 'left to right'); }
+  }
+  const was = d.stuck.length, stuck = [...'MIA', 'n7'].map((n) => d.stick({ sticker: n, ...kit.fitting(d, n) })); d.arrange(stuck.map((s, i) => [s, { at: [i * 0.1, 0.4] }])); assert.equal(stuck[2].at[0], 0.2); d.pose({ squash: 0.7 }); solid(d); for (const s of stuck) d.unstick(s); assert.equal(d.stuck.length, was);
+  const ops = [{ stroke: ring(0.6), color: 'sky' }, { sticker: 'Z', at: [0, 0.4], size: 0.2, turn: 0 }, { sticker: 'n0', at: [0.2, 0.4], size: 0.2, turn: 0, color: 'leaf' }];
+  assert.deepEqual(decode(encode([{ seed: 2, ops }]))[0].ops.map((o) => o.sticker), [undefined, 'Z', 'n0']); d.dispose();
 });

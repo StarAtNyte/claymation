@@ -62,12 +62,15 @@ const mesh = kit.piece(shape, [x0, y0, z0, x1, y1, z1], 0xd8453b, {
 | `scale` | 4 | marks per world unit. Lower it for small pieces seen close up, raise it for big ones seen from far away |
 | `boil` | 0.004 | how far the surface shifts between frames. 0 to switch it off |
 | `shine` | 0.35 | 0 is chalky new clay, 1 is clay handled warm and smooth (water, eyes' whites, glazed food) |
+| `fast` | false | keep the broad variation in tint and roughness and all the bumps, prints and dents |
 | `tint` | 0.5 | how uneven the colour is |
 | `wax` | 1 | how much light the clay lets in: shadows stay saturated and edges facing away from the light glow a little, as real plasticine does. 0 for chalky, opaque clay (stone, dry mud); about 0.3 for big background surfaces |
 | `grip` | 0 | how much darker the hollows of the marks are than the ridges. 0.3 to 0.5 for a model seen close up |
 | `offset` | from the seed | moves the marks, so copies of a shape don't carry the same prints |
 | `hand` | 0 | 1 for a model that fills the frame: thumbed cups that meet in soft ridges, drag lines, and light that soaks through the edges. Costs more to draw, so leave it off for sets and small pieces |
 | `vertexColors` | false | must be `true` on a material you share between pieces, to keep the baked contact shading |
+
+For a background piece, use `kit.clay(colour, { fast: true })` or `piece(..., { material: { fast: true } })`. For the whole set, pass `overrides: { fastClay: true }` to `createStage`. The stage option applies at draw time, including to pieces added later. Other stages can share the same materials at full quality. A material with `fast: true` always uses the fast shader. If you add a material `onBeforeRender` hook, call the original hook too. Leave it off for the finest variations in colour and roughness.
 
 The marks follow the piece's own coordinates, so they stay stuck to the piece as it moves. Pass a colour to `piece` and it makes a material for you. To share one material between many pieces, make it with `kit.clay(c, { vertexColors: true })`. Without `vertexColors` a piece silently loses its contact shading and looks flat.
 
@@ -108,7 +111,7 @@ const heart = kit.logo('M12 21C5 15 2 11 2 7.5A4.5 4.5 0 0 1 12 5a4.5 4.5 0 0 1 
 - Styles: `coil` rolls each stroke from a snake of clay (the default, and the most clay-like), `slab` cuts the letter from a pressed sheet, `puffy` is a slab rounded right over. `weight` is the stroke radius as a share of the cap height (0.09 sturdy, 0.05 thin, 0.14 chunky).
 - Everything stands upright in the xy plane facing +z, base on y = 0. Each letter's origin is the middle of its foot, so `kit.hop` and `kit.squash` work on letters as on characters. To lay a word on the floor, turn the group: `rotation.x = -Math.PI / 2`.
 - Letters are hand-placed: each tilts and sits a little off the line (`wobble`, 0 for dead straight). Colours given as a list go to the letters in turn.
-- The font has A to Z, 0 to 9 and `. , ! ? ' " - + : / & # * ( ) $ € £ ¥`; lower case is drawn as upper case. A page in a browser can spell any script (it traces the machine's font); `render.mjs` cannot, so for a film anything else (Thai, a brand mark, a hand-lettered word) goes through `kit.logo`: the user converts it to an SVG path in any vector editor. Pass `fillRule: 'nonzero'` for text converted from a font if its letters come out with holes. Lines thinner than about 0.03 world units are too fine for clay: thicken them with `inflate`.
+- The font has A to Z, 0 to 9 and `. , ! ? ' " - + : / & # * ( ) $ € £ ¥ @ % =`; lower case is drawn as upper case. A page in a browser can spell any script (it traces the machine's font); `render.mjs` cannot, so for a film anything else (Thai, a brand mark, a hand-lettered word) goes through `kit.logo`: the user converts it to an SVG path in any vector editor. Pass `fillRule: 'nonzero'` for text converted from a font if its letters come out with holes. Lines thinner than about 0.03 world units are too fine for clay: thicken them with `inflate`.
 - `kit.textShape` and `kit.logoShape` return the distance functions instead of meshes. Carve a cutter's hole with one (`clay-letters.js` cuts the heart out of a sheet of clay this way), or press a label onto a piece with `op.skin`.
 
 ## Lessons (each one cost a round of fixing)
@@ -152,6 +155,7 @@ const heart = kit.logo('M12 21C5 15 2 11 2 7.5A4.5 4.5 0 0 1 12 5a4.5 4.5 0 0 1 
   // update(t): ocean.pose(t);
   ```
   Two or three swells at different angles; one alone looks like corrugated card. Keep the camera low (eye height a little above the crests) so the swells overlap and hide the far edge. `heightAt(x, z, t)` floats a boat or gull on the surface, and finding the `t` where it peaks at a rock tells you when to throw spray. Spray is a few white `piece` blobs on a parabola, with a little emissive so they still read as white at night.
+  For a large sea in a live game, pass `gpu: true` to `kit.sea`. Call `pose(t)` and `heightAt(x, z)` as above. The vertex shader moves the water and colours the foam. Keep the supplied material on the mesh. Use the `material` option to change its look. The CPU mesh stays flat, so leave this option off for model export, raycasts, casting shadows from the water or reading the posed vertices. The sea still receives shadows. With no swells, more than eight swells or more than sixteen shores, the kit uses the CPU to stay within WebGL 1 uniform limits.
 - **Food.** One flat colour makes food look like a toy. Bake it: anything from the oven gets `paint: kit.baked({ cut })`, golden on top, browned lips along the scoring, paler sides, the crumb inside the cuts and a little flour, all in one piece (a crumb skin laid in the cuts leaves a dark seam round it). Bread is a box blended with an ellipsoid, scored with `op.carve(0.03, loaf, cuts)`, `lumps: 1.4`. Fruit is a ball with pits carved in, a coil stem and a leaf piece. Fried egg white is a flattened blob with a high-shine yolk on top.
 - **Logs and branches.** A rounded cylinder turned on its side (`op.rotateZ(sd.cylinder(...), π/2)`) with bark grooves carved along it as coils, cut flat underneath. Press the cut end on as a pale skin with a darker spiral for the rings, and moss on top as a rough green skin (snail-log).
 - **Shells and swirls.** `sd.spiral` turned upright with `op.rotateX(f, π/2)` and thickened with `op.scale(f, 1, 1, 1.35)` is a snail shell. Lying flat, it is a cinnamon roll or a coiled mat.

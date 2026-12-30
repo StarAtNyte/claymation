@@ -144,6 +144,14 @@ export function toOBJ(scene, { set = false, scale = 1, name = 'clay' } = {}) {
   scene.updateMatrixWorld(true);
   const { roots } = gather(scene, { set });
   const lines = [`# ${name}: exported from claymation (three.js ${THREE.REVISION}). Units: scene units x ${scale}.`, `mtllib ${name}.mtl`];
+  // Flatten small batches so the individual strings for a large mesh can be collected early.
+  const chunks = [];
+  function line(text) {
+    lines.push(text);
+    if (lines.length === 4096) { chunks.push(lines.join('\n')); lines.length = 0; }
+  }
+  const rgb = c => `${c.r.toFixed(4)} ${c.g.toFixed(4)} ${c.b.toFixed(4)}`;
+  const vertex = new THREE.Color();
   const mtl = [`# ${name}: flat colours of the clay pieces`];
   const mats = new Map();
   const v = new THREE.Vector3(), nrm = new THREE.Vector3(), c = new THREE.Color(), nm = new THREE.Matrix3();
@@ -159,26 +167,26 @@ export function toOBJ(scene, { set = false, scale = 1, name = 'clay' } = {}) {
       mats.set(m, id);
       const s = color.clone().convertLinearToSRGB();
       const rough = m.roughness ?? 0.8;
-      mtl.push('', `newmtl ${id}`, `Kd ${s.r.toFixed(4)} ${s.g.toFixed(4)} ${s.b.toFixed(4)}`, 'Ka 0 0 0', 'Ks 0.04 0.04 0.04', `Ns ${Math.round((1 - rough) * 200)}`, 'd 1', 'illum 2');
+      mtl.push('', `newmtl ${id}`, `Kd ${rgb(s)}`, 'Ka 0 0 0', 'Ks 0.04 0.04 0.04', `Ns ${Math.round((1 - rough) * 200)}`, 'd 1', 'illum 2');
     }
     const mw = o.matrixWorld; nm.getNormalMatrix(mw);
-    lines.push(`o ${(o.name || o.parent?.name || 'piece').replace(/\s+/g, '_')}_${count++}`, `usemtl ${mats.get(m)}`);
+    line(`o ${(o.name || o.parent?.name || 'piece').replace(/\s+/g, '_')}_${count++}`); line(`usemtl ${mats.get(m)}`);
     const flip = mw.determinant() < 0;      // a mirrored piece (scale.x = -1) turns its faces inside out
+    const flat = col && m.vertexColors ? null : rgb(c.copy(color).convertLinearToSRGB());
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(mw).multiplyScalar(scale);
-      c.copy(color);
-      if (col && m.vertexColors) c.multiply(new THREE.Color().fromBufferAttribute(col, i));
-      c.convertLinearToSRGB();
-      lines.push(`v ${v.x.toFixed(5)} ${v.y.toFixed(5)} ${v.z.toFixed(5)} ${c.r.toFixed(4)} ${c.g.toFixed(4)} ${c.b.toFixed(4)}`);
+      const colour = flat ?? rgb(c.copy(color).multiply(vertex.fromBufferAttribute(col, i)).convertLinearToSRGB());
+      line(`v ${v.x.toFixed(5)} ${v.y.toFixed(5)} ${v.z.toFixed(5)} ${colour}`);
     }
-    if (nor) for (let i = 0; i < nor.count; i++) { nrm.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); lines.push(`vn ${nrm.x.toFixed(4)} ${nrm.y.toFixed(4)} ${nrm.z.toFixed(4)}`); }
-    const idx = g.index ? g.index.array : Array.from({ length: pos.count }, (_, i) => i);
+    if (nor) for (let i = 0; i < nor.count; i++) { nrm.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); line(`vn ${nrm.x.toFixed(4)} ${nrm.y.toFixed(4)} ${nrm.z.toFixed(4)}`); }
+    const idx = g.index?.array, length = idx ? idx.length : pos.count;
     const f = (a) => (nor ? `${a + base}//${a + nbase}` : `${a + base}`);
-    for (let t = 0; t + 2 < idx.length; t += 3) {
-      const [a, b, d] = flip ? [idx[t], idx[t + 2], idx[t + 1]] : [idx[t], idx[t + 1], idx[t + 2]];
-      lines.push(`f ${f(a)} ${f(b)} ${f(d)}`);
+    for (let t = 0; t + 2 < length; t += 3) {
+      const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, d = idx ? idx[t + 2] : t + 2;
+      line(`f ${f(a)} ${f(flip ? d : b)} ${f(flip ? b : d)}`);
     }
     base += pos.count; if (nor) nbase += nor.count;
   });
-  return { obj: lines.join('\n') + '\n', mtl: mtl.join('\n') + '\n' };
+  if (lines.length) chunks.push(lines.join('\n'));
+  return { obj: chunks.join('\n') + '\n', mtl: mtl.join('\n') + '\n' };
 }

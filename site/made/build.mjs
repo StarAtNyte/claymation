@@ -18,6 +18,7 @@ const likesOf = (p) => votes[p.id]?.likes ?? 0;
 const pieces = PIECES.toSorted((a, b) => !!b.pin - !!a.pin || likesOf(b) - likesOf(a));      // pinned ones first, and even ones stay in the order of pieces.mjs
 const src = (f) => f.startsWith('https://') ? f : `media/${f}`;
 const face = ({ picture: p }) => {
+  if (p.bag) return `<span class="bag" role="img" aria-label="${esc(p.alt)}">${p.bag.map((f) => `<img src="${f}" alt="" loading="lazy">`).join('')}</span>`;
   if (!p.clip) return `<img src="${src(p.still)}" alt="${esc(p.alt)}" loading="lazy"${p.from ? ` style="object-position: ${p.from}"` : ''}>`;
   return `<video muted loop playsinline preload="none" poster="${src(p.still)}" data-src="${src(p.clip)}" aria-label="${esc(p.alt)}"></video>`;
 };
@@ -50,6 +51,7 @@ const css = `
 .media:has(.onair) { text-decoration: none; }
 .onair { position: relative; display: flex; align-items: flex-end; overflow: hidden; aspect-ratio: 16/9; padding: 18px 20px; border-radius: inherit; background: #f0c453; color: var(--ink); font-stretch: 62.5%; font-weight: 900; font-size: clamp(40px, 4.4vw, 60px); line-height: .88; }
 .onair iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .6s; } .onair.alive iframe { opacity: 1; }
+.media .bag { display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); gap: 2%; width: 100%; height: 100%; padding: 3% 4%; box-sizing: border-box; background: radial-gradient(circle at 50% 45%, #a8703c, #56321f 60%, #2f1b14); } .media .bag img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .media { transition: transform .25s; } a.media:hover { transform: rotate(-.6deg) scale(1.01); }
 .card h2 { font-size: 22px; line-height: 1.25; } .by { margin: 2px 0 0; font-weight: 700; } .by a { text-decoration-thickness: 2px; text-decoration-color: #2b242244; } .by a:hover { text-decoration-color: currentColor; }
 .actions .give { min-height: 34px; margin: 5px 0; padding: 0 14px; border-radius: 99px; background: #fffaf0; box-shadow: inset 0 0 0 2px #2b2422; text-decoration: none; font-variant-numeric: tabular-nums; } .actions .give:hover { background: #f0c453; } .give b { margin-left: .4em; } .give b:empty { display: none; }

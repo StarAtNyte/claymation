@@ -1,6 +1,7 @@
 // The front page: draw a line on the paper and it swells into clay. A finger that starts on paper draws; one that
 // starts on clay presses it, and if it is dragged off the edge it pulls a limb out.
 // What the creatures do moves on twos. What the hand does (the crayon line, a press) shows at once.
+import { pad } from './pads.js';
 import * as THREE from 'three';
 import { mountStage } from '../stage/stage.js';
 import * as kit from '../lib/index.js';
@@ -13,6 +14,10 @@ import { thup, plop, squeak, soundOn, setSound } from './sound.js';
 import { colorFromKey } from './keys.js';
 
 const $ = (s) => document.querySelector(s), doc = document.documentElement;
+// Storage can be blocked outright. Drawing, hints and Keep it must survive that (#39).
+const storeGet = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const storeSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* blocked storage: the drawing lives in the address */ } };
+const storeDel = (k) => { try { sessionStorage.removeItem(k); } catch { /* blocked storage */ } };
 const table = $('#table'), canvas = $('#set'), ink = $('#ink'), pen = ink.getContext('2d'), lumps = $('#lumps');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const css = (c) => '#' + COLORS[c].toString(16).padStart(6, '0');
@@ -434,31 +439,37 @@ function look() {
 // ---- the tools
 const say = (t) => { $('#say').textContent = t; };
 function choose(name, quietly) { color = name; if (!quietly) { box.tint(name); chosen = picked = true; lifted = performance.now(); if (sheet.length) rest(); plop(); say(`${name} clay`); } for (const b of lumps.children) { b.setAttribute('aria-checked', String(b.dataset.color === name)); b.tabIndex = b.dataset.color === name ? 0 : -1; } doc.style.setProperty('--now', css(name)); layPalette(); refresh(); }
-for (const name of Object.keys(COLORS)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.color = name; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', name); b.onclick = () => { begin(); choose(name); }; lumps.append(b); }
+for (const [i, name] of Object.keys(COLORS).entries()) { const b = document.createElement('button'); b.type = 'button'; b.dataset.color = name; b.title = `${name} (${i + 1})`; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', name); b.onclick = () => { begin(); choose(name); }; lumps.append(b); }
 lumps.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const all = [...lumps.children], b = all[(all.findIndex((q) => q.dataset.color === color) + d + all.length) % all.length]; b.focus(); b.click(); });
 $('#undo').onclick = undo;
 $('#clear').onclick = () => { lieDown(); busyDrawing(); sheet.length = 0; inked.clear(); wipe(); if (!beings.length) return;
   history = [{ cleared: { who: recipe(), guest: beings.map((b) => Boolean(b.guest)) } }]; for (const b of [...beings]) leave(b); store(); note('A clean sheet. Undo brings them back.'); plop(); if (tall > 3.3) moves.push(dolly(3.3)); refresh(); };
 addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey && !e.target.closest('input, dialog')) { e.preventDefault(); undo(); } });
-addEventListener('keydown', (e) => { const name = !open && colorFromKey(e, Object.keys(COLORS)); if (name) { begin(); choose(name); } });
-// Two more tools, where the page has them: how thick a line is, and whether what is drawn is given a face.
-const kept = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, keepIn = (k, v) => { try { localStorage.setItem(k, v); } catch { /* a private window */ } };
-const thickIn = $('#thick'), facesIn = $('#faces');
-if (thickIn) {
-  const set = (n) => { n = min(+thickIn.max, max(+thickIn.min, round(n) || 10)); thickIn.value = n; $('#thickSay').textContent = n; thick = n / 10; keepIn('thick', n); };
-  thickIn.oninput = () => set(+thickIn.value); set(+(kept('thick') ?? 10));
-  addEventListener('keydown', (e) => { if (table.inert || open || e.ctrlKey || e.metaKey || e.altKey || /^(TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.target.tagName === 'INPUT' && e.target !== thickIn)) return; if (e.key === '[') set(thick * 10 - 2); if (e.key === ']') set(thick * 10 + 2); });
-}
+addEventListener('keydown', (e) => { const name = !open && !box.typing() && colorFromKey(e, Object.keys(COLORS)); if (name) { begin(); choose(name); } });
+// The studio remembers how you draw: how thick, and whether what is drawn is given a face.
+const storeKept = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, storeKeep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* a private window */ } };
+const facesIn = $('#faces');
 if (facesIn) {
-  faces = facesIn.checked = kept('faces') !== 'off';
-  facesIn.onchange = () => { faces = facesIn.checked; keepIn('faces', faces ? 'on' : 'off'); note(faces ? 'What you draw next gets a face.' : 'What you draw next gets no face.'); };      // whoever is on the table already stays as they are
+  faces = facesIn.checked = storeKept('faces') !== 'off';
+  facesIn.onchange = () => { faces = facesIn.checked; storeKeep('faces', faces ? 'on' : 'off'); note(faces ? 'What you draw next gets a face.' : 'What you draw next gets no face.'); };      // whoever is on the table already stays as they are
+}
+// How thick the next line is. A page that is made from this one may leave the slider out.
+const thickness = $('#thick'), lines = $('#lines'), setThick = (n) => { thickness.value = n; thick = thickness.value / 10; if ($('#thickSay')) { $('#thickSay').textContent = thickness.value; storeKeep('thick', thickness.value); } lines?.style.setProperty('--thick', thickness.value); };
+if (thickness) {
+  setThick(($('#thickSay') && +storeKept('thick')) || 10); thickness.oninput = () => { begin(); setThick(thickness.value); };
+  // The slider is put away behind a button, which opens and shuts it as the sticker box's does.
+  if (lines) {
+    const panel = $('#thickness'); pad(lines, panel, { beside: true }); lines.onclick = () => { const open = panel.hidden; panel.hidden = !open; lines.setAttribute('aria-expanded', String(open)); lines.lastElementChild.textContent = open ? 'Done' : 'Lines'; begin(); };
+    addEventListener('keydown', (e) => { if (e.key !== 'Escape' || panel.hidden || !$('#tray').hidden || document.querySelector('dialog[open]')) return; lines.click(); lines.focus(); });
+  }
+  addEventListener('keydown', (e) => { if (!open && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('textarea, dialog, input:not(#thick)') && '[]'.includes(e.key)) { begin(); setThick(+thickness.value + (e.key === '[' ? -3 : 3)); say(`Lines ${thick} thick`); } });
 }
 const soundButton = $('#sound'), nameSound = () => { soundButton.textContent = soundOn() ? 'Mute' : 'Unmute'; };
 soundButton.onclick = () => { setSound(!soundOn()); nameSound(); }; nameSound();
 
 const recipe = (who = beings) => who.map(({ seed, ops, face }) => ({ seed, ops, ...(!face && { face }) }));
 let keeper = null;                                   // keep.js, once it is here
-const store = () => { const who = recipe(); keeper?.drawnOn(); history.length = min(history.length, 200); window.history.replaceState(null, '', who.length ? '#' + encode(who) : location.pathname + location.search); sessionStorage.setItem('mine', location.hash); $('#keep').disabled = !who.length; $('#clear').disabled = !who.length; $('#undo').disabled = !history.length; tell(); };
+const store = () => { const who = recipe(); keeper?.drawnOn(); history.length = min(history.length, 200); window.history.replaceState(null, '', who.length ? '#' + encode(who) : location.pathname + location.search); storeSet('mine', location.hash); $('#keep').disabled = !who.length; $('#clear').disabled = !who.length; $('#undo').disabled = !history.length; tell(); };
 const HINTS = ['Your turn. Draw anything.', 'Pull its head. Poke its tummy.', 'Give it legs, or draw it a friend.', ''];
 let noting = 0; const note = (t) => { clearTimeout(noting); $('#hint').textContent = t; say(t); noting = setTimeout(() => { noting = 0; tell(); }, 6000); };
 // Who leads the film: the last one drawn, unless it is a small thing beside somebody big. A link keeps the order it was sent with.
@@ -511,9 +522,9 @@ for (const v of document.querySelectorAll('.films video')) films.observe(v);
 const cat = () => { const wide = canvas.clientWidth > canvas.clientHeight, x = wide ? 1.35 : 0.62, h = wide ? 1.4 : 1.02, path = $('#sketch path'), l = path.getTotalLength(); return Array.from({ length: 140 }, (_, i) => path.getPointAtLength(l * i / 139)).map((p) => [x + (p.x - 50) / 100 * h, (97 - p.y) / 100 * h]); };
 size(); choose(color, true);
 const [drawnBy, place, words] = location.hash.slice(1).split('.'), shared = decode(drawnBy), given = shared && place && { place, words: decodeURIComponent(words ?? '') };
-if (shared) { shared.forEach((w) => birth(w.ops, { seed: w.seed, face: w.face, quick: true })); fit(); begin(); store(); for (const b of beings) b.life.play('wave'); if (sessionStorage.getItem('mine') !== location.hash) note('Somebody made this for you. Draw one back.'); }
+if (shared) { shared.forEach((w) => birth(w.ops, { seed: w.seed, face: w.face, quick: true })); fit(); begin(); store(); for (const b of beings) b.life.play('wave'); if (storeGet('mine') !== location.hash) note('Somebody made this for you. Draw one back.'); }
 else if ($('#sketch')) Promise.race([$('#sketch path').getAnimations?.()[0]?.finished, new Promise((r) => setTimeout(r, 1600))]).then(() => { if ($('#sketch') && !recipe().some((w) => w.seed === 46)) { birth([{ stroke: simplify(cat(), 0.004), color: 'tomato' }], { seed: 46 }).guest = true; $('#keep').disabled = false; if (!chosen) choose('sky', true); } });
-layPalette(); doc.classList.add('live'); sessionStorage.removeItem('again'); tell(); if (calm.matches) { for (const b of beings) b.life.step(); refresh(); }
+layPalette(); doc.classList.add('live'); storeDel('again'); tell(); if (calm.matches) { for (const b of beings) b.life.step(); refresh(); }
 addEventListener('hashchange', () => { sculptOn(); const w = decode(location.hash.slice(1).split('.')[0]); if (w) { [...beings].forEach(leave); w.forEach((q) => birth(q.ops, { seed: q.seed, face: q.face, quick: true })); refresh(); } });
 
 // A graphics card short of memory can drop the whole table. The browser mostly gives it back; if not, start again: the drawing is in the address.

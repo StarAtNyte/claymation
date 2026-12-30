@@ -50,6 +50,7 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
 .media:has(.onair) { text-decoration: none; }
 .onair { position: relative; display: flex; align-items: flex-end; overflow: hidden; aspect-ratio: 16/9; padding: 18px 20px; border-radius: inherit; background: #f0c453; color: var(--ink); font-stretch: 62.5%; font-weight: 900; font-size: clamp(40px, 4.4vw, 60px); line-height: .88; }
 .onair iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .6s; } .onair.alive iframe { opacity: 1; }
+.media .bag { display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); gap: 2%; width: 100%; height: 100%; padding: 3% 4%; box-sizing: border-box; background: radial-gradient(circle at 50% 45%, #a8703c, #56321f 60%, #2f1b14); } .media .bag img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .media { transition: transform .25s; } a.media:hover { transform: rotate(-.6deg) scale(1.01); }
 .card h2 { font-size: 22px; line-height: 1.25; } .by { margin: 2px 0 0; font-weight: 700; } .by a { text-decoration-thickness: 2px; text-decoration-color: #2b242244; } .by a:hover { text-decoration-color: currentColor; }
 .actions .give { min-height: 34px; margin: 5px 0; padding: 0 14px; border-radius: 99px; background: #fffaf0; box-shadow: inset 0 0 0 2px #2b2422; text-decoration: none; font-variant-numeric: tabular-nums; } .actions .give:hover { background: #f0c453; } .give b { margin-left: .4em; } .give b:empty { display: none; }
@@ -75,6 +76,15 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
       <a href="https://www.linkedin.com/feed/update/urn:li:share:7543446460483428352/">Watch it on LinkedIn</a>
     </div>
   </article>
+  <article class="card" id="clay-loot">
+    <a class="media" href="https://x.com/raulonastool/status/2137916178286752202" style="aspect-ratio: 16 / 9" tabindex="-1"><span class="bag" role="img" aria-label="Eight clay things for an adventurer: a jewelled crown, green dragonskin armour, blue gauntlets, silk slippers, a heavy book, a yellow sash, a bead necklace and a gold ring"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/head/crown.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/chest/dragonskin-armor.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/hand/ornate-gauntlets.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/foot/silk-slippers.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/weapon/tome.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/waist/brightsilk-sash.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/neck/necklace.webp" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Raulonastool/clay-loot/main/assets/pictures/items/ring/gold-ring.webp" alt="" loading="lazy"></span></a>
+    <h2><a href="https://x.com/raulonastool/status/2137916178286752202">Clay Loot</a></h2>
+    <p class="by">by <a href="https://github.com/Raulonastool">raulonastool</a></p>
+    <p class="how">All 101 things an adventurer can carry in Loot, from linen shoes to a dragon’s crown, sculpted in clay. The film is three and a half minutes long, by candlelight, with an old keeper telling the story.</p>
+    <div class="actions">
+      <a href="https://x.com/raulonastool/status/2137916178286752202">Watch it on X</a><a href="https://github.com/Raulonastool/clay-loot/tree/main/src/sculpt">The code</a>
+    </div>
+  </article>
   <article class="card" id="clayhack">
     <a class="media" href="https://github.com/ammelto/clayhack" style="aspect-ratio: 16 / 9" tabindex="-1"><video muted loop playsinline preload="none" poster="media/clayhack.jpg" data-src="media/clayhack.mp4" aria-label="ClayHack in fat clay letters on a stone floor. Below them stand a Valkyrie in a winged helmet, a kitten, a gnome in a red hat, a newt and two small monsters"></video></a>
     <h2><a href="https://github.com/ammelto/clayhack">ClayHack</a></h2>
@@ -84,6 +94,15 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
       <a href="https://github.com/ammelto/clayhack">Get the game</a><a href="https://github.com/ammelto/clayhack/tree/main/src/models">The code</a>
     </div>
   </article>
+  <article class="card" id="kite-fighting">
+    <a class="media" href="https://jjavedapr216.github.io/kite-fighting/" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://jjavedapr216.github.io/kite-fighting/pictures/share.jpg" alt="A clay boy on a rooftop holds up a red kite under the title Kite Fighting" loading="lazy"></a>
+    <h2><a href="https://jjavedapr216.github.io/kite-fighting/">Kite Fighting</a></h2>
+    <p class="by">by <a href="https://github.com/jjavedapr216">Javed</a></p>
+    <p class="how">Two boys on facing rooftops in a small Indian town, and two kites. The strings cross, one gets cut, and the loser claps for the winner. Seven scenes with sound, played live in the page.</p>
+    <div class="actions">
+      <a href="https://jjavedapr216.github.io/kite-fighting/">Watch it</a><a href="https://github.com/jjavedapr216/kite-fighting/tree/main/scenes">The code</a>
+    </div>
+  </article>
   <article class="card" id="jog">
     <a class="media" href="https://jhic.github.io/" tabindex="-1"><div class="onair" data-from="https://cdn.jsdelivr.net/gh/jhic/jhic.github.io@b85a87ccfb1632b083fe3ecde1aebe81aee51f18/" data-stage="clay/stage/stage.js" data-scene="jog.js" role="img" aria-label="A dark-haired runner in a striped navy sweater looks back as two goofy, gap-toothed zombies chase him through a sunny cemetery">Just out for a jog</div></a>
     <h2><a href="https://jhic.github.io/">Just out for a jog</a></h2>
@@ -91,6 +110,15 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
     <p class="how">A runner in a striped sweater looks back at the two goofy, gap-toothed zombies behind. A little film on a home page, sculpted live.</p>
     <div class="actions">
       <a href="https://jhic.github.io/">Watch it</a><a href="https://github.com/jhic/jhic.github.io/blob/main/jog.js">The code</a>
+    </div>
+  </article>
+  <article class="card" id="narry">
+    <a class="media" href="https://pietroppeter.github.io/claude-artifacts/narry-in-clay/" style="aspect-ratio: 16 / 9" tabindex="-1"><video muted loop playsinline preload="none" poster="https://pietroppeter.github.io/claude-artifacts/narry-in-clay/media/launch.jpg" data-src="https://pietroppeter.github.io/claude-artifacts/narry-in-clay/media/launch.mp4" aria-label="NARRY in fat coloured clay letters on the snow, with fir trees behind and a snowman in a purple scarf beside them"></video></a>
+    <h2><a href="https://pietroppeter.github.io/claude-artifacts/narry-in-clay/">A snowman and dancing snowballs</a></h2>
+    <p class="by">by <a href="https://github.com/pietroppeter">Pietro Peterlongo</a></p>
+    <p class="how">It is snowing on a clay title, 24 snowballs hop into new shapes, and a snow crystal grows out of a stand. Made to announce narry, an array library for the Nim language. Further down the page you can move the snowballs yourself.</p>
+    <div class="actions">
+      <a href="https://pietroppeter.github.io/claude-artifacts/narry-in-clay/">Watch it</a><a href="https://github.com/pietroppeter/claude-artifacts/tree/main/narry-in-clay/src/scenes">The code</a>
     </div>
   </article>
   <article class="card" id="pelican">
@@ -121,6 +149,15 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
       <a href="https://x.com/dextune/status/2132249216969748982">Watch it on X</a>
     </div>
   </article>
+  <article class="card" id="chick">
+    <a class="media" href="https://github.com/feed-mina/zegan-webcam" tabindex="-1"><div class="onair" data-from="https://cdn.jsdelivr.net/gh/feed-mina/zegan-webcam@48e268791c354691e19798b16f05e9a20f3bce04/" data-stage="https://cdn.jsdelivr.net/npm/claymation@1.6.0/skills/claymation/assets/stage/stage.js" data-scene="src/chick.js" role="img" aria-label="A clay chick in a yellow hood with rabbit ears, pink cheeks and a small orange beak, on a round green stand">A chick that copies you</div></a>
+    <h2><a href="https://github.com/feed-mina/zegan-webcam">A chick that copies you</a></h2>
+    <p class="by">by <a href="https://github.com/feed-mina">mina</a></p>
+    <p class="how">A chick in a yellow hood with rabbit ears. Turn on the webcam and it nods, blinks, talks and waves along with you. You download one page and open it, and the buttons are in Korean.</p>
+    <div class="actions">
+      <a href="https://github.com/feed-mina/zegan-webcam">Get the page</a><a href="https://github.com/feed-mina/zegan-webcam/blob/main/src/chick.js">The code</a>
+    </div>
+  </article>
   <article class="card" id="programmer">
     <a class="media" href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://raw.githubusercontent.com/cottongeeks/playground/main/claymation-programmer/out/programmer.webp" alt="A clay programmer with a beard and round glasses types at night and clicks the desk lamp on" loading="lazy"></a>
     <h2><a href="https://github.com/cottongeeks/playground/tree/main/claymation-programmer">A programmer, late at night</a></h2>
@@ -131,12 +168,20 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
     </div>
   </article>
   <article class="card" id="doughnut-meadows">
-    <a class="media" href="https://slop-drift.vercel.app" style="aspect-ratio: 16 / 9" tabindex="-1"><img src="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" alt="A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof" loading="lazy"></a>
+    <a class="media" href="https://slop-drift.vercel.app" style="aspect-ratio: 16 / 9" tabindex="-1"><video muted loop playsinline preload="none" poster="https://raw.githubusercontent.com/Harshit17x/Slop-Drift/main/src/assets/maps/previews/clay.jpg" data-src="https://github.com/user-attachments/assets/e8ebce2e-ceb6-42dc-9d48-7d54b0533f6a" aria-label="A racing car on a clay road between apple trees, flower beds, a cottage and a bakery with a doughnut on its roof"></video></a>
     <h2><a href="https://slop-drift.vercel.app">Doughnut Meadows</a></h2>
     <p class="by">by <a href="https://github.com/Harshit17x">Harshit Bisht</a></p>
     <p class="how">A racing circuit in the browser game Slop Drift: apple trees, windmills, sunflowers and a bakery with a doughnut on its roof. It opens at level 7.</p>
     <div class="actions">
       <a href="https://slop-drift.vercel.app">Play it</a><a href="https://github.com/Harshit17x/Slop-Drift/tree/main/src/render/clay">The code</a>
+    </div>
+  </article>
+  <article class="card" id="tama">
+    <h2><a class="media tile lilac" href="https://tama-tama.vercel.app/pet">A pet that grows while you learn</a></h2>
+    <p class="by">by <a href="https://github.com/mehdibadjian">Mehdi Badjian</a></p>
+    <p class="how">Tama-Tama teaches children Mandarin and maths, and Tama lives in it: a round clay pet in an eggshell to feed, dress up and dance with. There are three clay games to play too.</p>
+    <div class="actions">
+      <a href="https://tama-tama.vercel.app/pet">Meet Tama</a><a href="https://github.com/mehdibadjian/tama-tama/tree/main/lib/clay/scenes">The code</a>
     </div>
   </article>
   <article class="card" id="deaglepc">
@@ -173,6 +218,15 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--edge);
     <p class="how">A sleepy keeper, a very polite robot, three keys and three doors, tucked away behind the moon in Speaker for the creds.</p>
     <div class="actions">
       <a href="https://github.com/kinchahoy/speaker-for-the-creds">See the project</a><a href="https://github.com/kinchahoy/speaker-for-the-creds/blob/main/speaker/castle-clay.ts">The code</a>
+    </div>
+  </article>
+  <article class="card" id="midnight-sale">
+    <a class="media" href="https://ruchipotamsetti.github.io/midnight-sale/" tabindex="-1"><div class="onair" data-from="https://cdn.jsdelivr.net/gh/ruchipotamsetti/midnight-sale@81b844626a1d4a9fe97cb3a4ba909a6e48dd8360/" data-stage="stage/stage.js" data-scene="midnight-sale.js" role="img" aria-label="A ginger clay cat in a blue scarf stands at a candlelit milk stall with a 50% OFF sign, while a mouse peeks over the counter">The Midnight Sale</div></a>
+    <h2><a href="https://ruchipotamsetti.github.io/midnight-sale/">The Midnight Sale</a></h2>
+    <p class="by">by <a href="https://x.com/ruchita_twts">Ruchita Potamsetti</a></p>
+    <p class="how">At midnight a small mouse sells milk by candlelight. A big cat walks up, the mouse dives behind the counter, and the cat only wants a bottle.</p>
+    <div class="actions">
+      <a href="https://ruchipotamsetti.github.io/midnight-sale/">Watch it</a><a href="https://github.com/ruchipotamsetti/midnight-sale/blob/main/midnight-sale.js">The code</a>
     </div>
   </article>
   <article class="card" id="yours">

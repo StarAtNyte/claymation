@@ -14,10 +14,12 @@ Here is everything on [the page of things people made](https://fournarin.github.
 Made something yourself? [Show us](https://github.com/fournarin/claymation/issues/new?template=made.yml).`;
 
 export const comment = (p) => {
-  const still = p.picture && (p.picture.still.startsWith('https://') ? p.picture.still : `https://fournarin.github.io/claymation/made/media/${p.picture.still}`);
+  const { still, bag, alt } = p.picture ?? {}, at = (f) => f.startsWith('https://') ? f : `https://fournarin.github.io/claymation/made/media/${f}`;
+  const show = (f, wide, says) => `<img src="${at(f)}" width="${wide}" alt="${says.replace(/"/g, '&quot;')}">`;
+  const picture = bag ? bag.map((f, i) => show(f, 100, i ? '' : alt) + (i === 3 ? '<br>' : '')).join('') : still && show(still, 420, alt);
   return `${mark(p.id)}
 **[${p.title}](${p.see})** by [${p.by}](${p.who})
-${still ? `\n<img src="${still}" width="420" alt="${p.picture.alt.replace(/"/g, '&quot;')}">\n` : ''}
+${picture ? `\n${picture}\n` : ''}
 ${p.what}`;
 };
 

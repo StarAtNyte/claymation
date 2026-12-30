@@ -18,6 +18,13 @@ export function serve(dir, { delay = 0, fail = () => false } = {}) {
   return new Promise((ok) => server.once('listening', () => ok(server)));
 }
 export const findChrome = () => [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((f) => f && fs.existsSync(f));
+export function browserLogError({ level, text, url = '' }) {
+  if (level !== 'error') return null;
+  // Showcase pictures live elsewhere; a failed image request does not mean the local page failed.
+  const remoteImage = /^https:\/\/(?:pbs\.twimg\.com\/|raw\.githubusercontent\.com\/[^?#]+\.(?:jpe?g|png|webp)(?:[?#]|$))/.test(url);
+  if (remoteImage && text.startsWith('Failed to load resource:')) return null;
+  return ['log', `${text} ${url}`];
+}
 export async function launch({ chrome = findChrome(), extra = [] } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clay-chrome-'));
   // WebGL with no graphics chip, through SwiftShader. CHROME_FLAGS adds what a particular build needs (a bare headless
@@ -45,8 +52,7 @@ async function openTab(port) {
   await Promise.all(['Page.enable', 'Runtime.enable', 'Log.enable', 'Network.enable'].map((m) => send(m)));
   listen('Runtime.exceptionThrown', (p) => logs.push(['exception', p.exceptionDetails.exception?.description ?? p.exceptionDetails.text]));
   listen('Runtime.consoleAPICalled', (p) => { if (['error', 'warning', 'assert'].includes(p.type)) logs.push([p.type, p.args.map((a) => a.value ?? a.description ?? '').join(' ')]); });
-  // A maker's picture comes from X, and X not answering is no fault of the page.
-  listen('Log.entryAdded', (p) => { if (p.entry.level === 'error' && !/^https:\/\/pbs\.twimg\.com\//.test(p.entry.url ?? '')) logs.push(['log', `${p.entry.text} ${p.entry.url ?? ''}`]); });
+  listen('Log.entryAdded', (p) => { const error = browserLogError(p.entry); if (error) logs.push(error); });
   const tab = {
     send, listen, logs, ws, target: t,
     async go(url, { init } = {}) { if (init) await send('Page.addScriptToEvaluateOnNewDocument', { source: init }); const done = new Promise((r) => listen('Page.loadEventFired', r)); await send('Page.navigate', { url }); await Promise.race([done, wait(30000)]); },

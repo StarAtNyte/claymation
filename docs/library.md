@@ -84,7 +84,7 @@ And in Svelte:
 
 ```svelte
 <script>
-  import { onMount } from 'svelte';
+  import { onMount } from 'svelte'; `kit.spelling(d, [..."MIA"])` says where the letters of a word go (they are stickers too, `A` to `Z` and `n0` to `n9`).
   import { mountStage } from 'claymation/mount';
   import * as island from 'claymation/scenes/balloon-hill.js';
 
@@ -129,6 +129,7 @@ The acts it knows:
 | `dance` | sways from side to side, twice |
 | `sneeze` | leans one way and holds its breath, then sneezes to the other side |
 | `peek` | turns to one side to look, then turns back |
+| `shy` | turns away, looks down, peeks back, then turns away again |
 | `stretch` | grows tall with its eyes shut and its mouth open |
 | `yawn` | slows down, shuts its eyes and holds a wide yawn before exhaling back to rest |
 | `puzzled` | looks up with its body tilted |
@@ -143,6 +144,9 @@ The acts it knows:
 | `waddle` | rocks from edge to edge a little way, and back |
 | `bow` | dips its head to one side with its eyes shut |
 | `nod` | a little dip, a lift, then two nods down, as if saying yes |
+| `no` | shakes left, right, left with its eyes going along, as if saying no |
+| `shiver` | pulls in with its eyes half shut and trembles, then breathes out |
+| `cheer` | two quick little jumps with its arms up and a big smile |
 | `amazed` | pops up with its mouth open |
 | `go` | picks the walk that suits the body: `walk` with legs, `creep` if it is long and low, `waddle` for the rest |
 
@@ -164,7 +168,7 @@ npx claymation creature.js --mp4 --size post
 
 ## Words and logos
 
-`text()` rolls letters from coils of clay, one mesh per letter, so each one can hop or wave on its own. Three styles: `coil` (rolled snakes), `slab` (cut from a pressed sheet) and `puffy`. The built-in font has A to Z, 0 to 9, common punctuation and $ € £ ¥.
+`text()` rolls letters from coils of clay, one mesh per letter, so each one can hop or wave on its own. Three styles: `coil` (rolled snakes), `slab` (cut from a pressed sheet) and `puffy`. The built-in font has A to Z, 0 to 9, common punctuation and $ € £ ¥ @ % =.
 
 ```js
 const sign = kit.text('OPEN', 0xf4e9d6, { style: 'slab', size: 0.6 });

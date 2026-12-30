@@ -46,7 +46,7 @@ Settle these before you model, from the user's words or sensible defaults:
 - **Screen shape.** 16:9 by default. Use `square`, `post` (4:5) or `reel` (9:16) for social.
 - **Length.** Loops of 2 to 6 seconds are the classic length.
 
-Write the brief as one sentence in quotes at the top of the scene file, like the examples do. Then pick the light (`studio`, `morning`, `golden`, `overcast`, `rainy`, `night` or `candle`) and a backdrop colour that suits the subject. A soft, warm, desaturated colour almost always works best.
+Write the brief as one sentence in quotes at the top of the scene file, like the examples do. Then pick the light (`studio`, `morning`, `golden`, `overcast`, `rainy`, `underwater`, `night`, `candle` or `snow`) and a backdrop colour that suits the subject. A soft, warm, desaturated colour almost always works best.
 
 #### When the user gives a picture
 
@@ -94,7 +94,7 @@ Read `references/shapes.md` before modelling anything non-trivial. The short ver
 - Four-legged animals: `kit.critter()` (see "Animals" in `references/shapes.md`), never a loaf with a face blended on.
 - Waves and seas: `kit.sea()` (see "Waves and the sea" in `references/shapes.md`), never coils laid on a flat slab.
 - Flames, glows and beams are not clay: an unlit flame, a warm point light, and `kit.glow()` for visible light. See "Flames, glows and beams" in `references/set-light-lens.md`.
-- Words are `kit.text('HELLO', colours, { style })`, one mesh per letter, each standing on its own foot so it can hop. Logos, icons and any script the built-in font lacks (it has A to Z, 0 to 9, punctuation and $ € £ ¥) are `kit.logo(svgPathData, colour)`. See "Words and logos" in `references/shapes.md`.
+- Words are `kit.text('HELLO', colours, { style })`, one mesh per letter, each standing on its own foot so it can hop. Logos, icons and any script the built-in font lacks (it has A to Z, 0 to 9, punctuation and $ € £ ¥ @ % =) are `kit.logo(svgPathData, colour)`. See "Words and logos" in `references/shapes.md`.
 
 ### 4. Look at it, then fix it
 

@@ -670,6 +670,8 @@ export function doodle(strokes = [], { seed = 1, line = 0.055, eyes = true } = {
     if ('color' in change && change.color !== s.color) for (const l of s.lumps.splice(0)) { hull.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); }
     Object.assign(s, change); reface(); settleAll(); refit(); d.pose();
   };
+  // Several at once, as when a word makes room for one more letter: [[stuck, { at, size }], ...], each laid again only once.
+  d.arrange = (changes) => { for (const [s, to] of changes) Object.assign(s, to); reface(); settleAll(); refit(); d.pose(); };
   d.unstick = (s) => {
     for (const l of s.lumps.splice(0)) { hull.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); }
     d.stuck.splice(d.stuck.indexOf(s), 1); const at = d.done.findIndex((o) => o.stuck === s); if (at >= 0) d.done.splice(at, 1); reface(); settleAll(); refit(); d.pose(); return at;

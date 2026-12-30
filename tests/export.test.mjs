@@ -111,3 +111,33 @@ test('a scene saved as plain .js in a project with no "type" renders without Nod
   assert.equal(r.status, 0, r.stderr); assert.ok(fs.existsSync(path.join(dir, 'bunny.png')));
   assert.doesNotMatch(r.stderr, /MODULE_TYPELESS|Reparsing as ES module/);
 });
+
+test('OBJ keeps line breaks, colours and face indices across large and mirrored pieces', async () => {
+  const require = createRequire(path.join(skill, 'package.json'));
+  const THREE = await import(pathToFileURL(require.resolve('three')).href);
+  const { toOBJ } = await import('../skills/claymation/assets/lib/clayexport.js');
+  const scene = new THREE.Scene();
+  const geo = new THREE.BufferGeometry();
+  const count = 4101;
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3));
+  const flat = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+  flat.name = 'red piece';
+  scene.add(flat);
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+  tri.setAttribute('color', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1], 3));
+  tri.setIndex([0, 1, 2]);
+  tri.computeVertexNormals();
+  const coloured = new THREE.Mesh(tri, new THREE.MeshBasicMaterial({ vertexColors: true }));
+  coloured.scale.x = -1;
+  scene.add(coloured);
+  const { obj, mtl } = toOBJ(scene, { name: 'test', scale: 2 });
+  const lines = obj.split('\n');
+  assert.equal(lines.length, 2 + 2 + count + count / 3 + 2 + 3 + 3 + 1 + 1);
+  assert.equal(lines[2], 'o red_piece_0');
+  assert.ok(lines.slice(4, 4 + count).every(l => l === 'v 0.00000 0.00000 0.00000 1.0000 0.0000 0.0000'));
+  assert.equal(lines.at(-11), 'f 4099 4100 4101');
+  assert.equal(lines.at(-7), 'v -2.00000 0.00000 0.00000 0.0000 1.0000 0.0000');
+  assert.deepEqual(lines.slice(-2), ['f 4102//1 4104//3 4103//2', '']);
+  assert.ok(mtl.endsWith('illum 2\n'));
+});

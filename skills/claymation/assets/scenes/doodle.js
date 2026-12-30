@@ -10,7 +10,7 @@
 
 export const COLORS = { tomato: 0xdb3f28, mustard: 0xf0ae27, leaf: 0x4b9a4a, sky: 0x3b84cc, plum: 0x7a4690, pink: 0xf08fa9, bone: 0xe2cda4, liquorice: 0x2e2b30 };
 // The ready-made pieces (lib/claystickers.js has their shapes). Links hold their place in this list: add to its end.
-export const STICKER_NAMES = ['eyes', 'glasses', 'nose', 'moustache', 'smile', 'ears', 'tophat', 'bow', 'star', 'heart', 'shades', 'bunny', 'crown', 'tie', 'flower', 'shoes', 'party', 'eye'];
+export const STICKER_NAMES = ['eyes', 'glasses', 'nose', 'moustache', 'smile', 'ears', 'tophat', 'bow', 'star', 'heart', 'shades', 'bunny', 'crown', 'tie', 'flower', 'shoes', 'party', 'eye', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...Array.from('0123456789', (n) => `n${n}`)];
 export const PAPER = 0xf3ecdf;
 export const colorOf = (c) => COLORS[c] ?? c;
 
