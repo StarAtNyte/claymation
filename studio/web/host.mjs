@@ -40,7 +40,7 @@ export async function host(out, { base = '/', address = '127.0.0.1', port = 0, f
     let paid; try { paid = purse.take(read + most * each); } catch (e) { throw no(e.message.split(', or change')[0].replace(/\.?$/, '.'), 402); }
     body.max_tokens = Math.min(most, Math.floor((paid.most - read) / each)); const was = {}, gone = new AbortController(); let cost = 0;
     try {
-      if (body.max_tokens < 4000) throw no('What is left for today is too little for another answer.', 402);
+      if (body.max_tokens < Math.min(most, 4000) * 0.9) throw no('What is left for today is too little for another answer.', 402);
       r.on('close', () => gone.abort()); const betas = (q.headers['anthropic-beta'] ?? '').split(',').map((b) => b.trim()).filter((b) => BETAS.includes(b));
       const a = await fetch(`${up}/v1/messages`, { method: 'POST', headers: { ...head, 'content-type': 'application/json', ...(betas.length && { 'anthropic-beta': betas.join(',') }) }, body: JSON.stringify(body), signal: gone.signal });
       if (!a.ok) { const text = await a.text(); r.writeHead(a.status, { 'content-type': TYPES.json, 'x-should-retry': a.headers.get('x-should-retry') ?? 'false' }); return void r.end(text); }

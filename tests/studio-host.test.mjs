@@ -38,6 +38,7 @@ test('only what the studio asks is passed on, and only from its own page', async
   assert.equal(heard.length, 0); assert.equal(money.spent(), 0, 'and a refusal costs nothing');
   const r = await post(at, { ...good, speed: 'fast', mcp_servers: [] }, { 'x-api-key': 'theirs', 'anthropic-beta': 'fast-mode-2026-02-01,thinking-token-count-2026-05-13' }); assert.match(await r.text(), /Done\./); const [h] = heard;
   assert.equal(h.head['x-api-key'], KEY); assert.equal(h.head['anthropic-beta'], 'thinking-token-count-2026-05-13'); assert.deepEqual(Object.keys(h.body).sort(), ['max_tokens', 'messages', 'model', 'stream']); await wait(50); assert.equal(money.spent(), 0.01, '400 tokens of Opus');
+  assert.equal((await post(at, { ...good, max_tokens: 4000 })).status, 200, 'a short answer may be asked for');
   const list = await fetch(`${at}/clay/api/claude/v1/models?limit=100`).then((x) => x.json()); assert.deepEqual(list.data.map((m) => m.id), ['claude-opus-5-6'], 'the dearest is not lent');
   for (const [u, status] of [['/clay/', 200], ['/clay', 200], ['/', 404], ['/clay/../a/key', 404], ['/clay/%2e%2e/a/key', 404], ['/clay/api/other', 404]]) { const x = await fetch(at + u); assert.equal(x.status, status, u); assert.ok(!(await x.text()).includes(KEY)); }
   const port = new URL(at).port, other = await new Promise((ok) => http.get({ host: '127.0.0.1', port, path: '/clay/', headers: { host: `evil.example:${port}` } }, (x) => { x.resume(); ok(x.statusCode); })); assert.equal(other, 421);
